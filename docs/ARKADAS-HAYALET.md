@@ -23,6 +23,9 @@ Köprü eki: `{t:'paylas', id, metin}` → kabuk sistem paylaşım penceresini a
 ## 2. Hayalet yarışı
 
 - Kayıt: bölüm boyunca oyuncunun `x, y` (tam sayı dünya pikseli), animasyon karesi ve yönü **her 2 fizik adımında** (~30 Hz) örneklenir. Biçim: başlık + farkla (delta) kodlanmış Int8/Int16 dizisi → base64. 3 dakikalık koşu ≤ 32 KB olmalı.
+- **Bağlayıcı başlık (sunucu doğrular):** base64 çözülen verinin ilk 2 baytı örnek sayısı (uint16, küçük-endian). `sureMs ≈ örnek × 33,3 ms` (±%10), aksi 400 `sure-tutarsiz`. Çözülmüş ≤ 64 KB.
+- Hayalet yüklemeden ÖNCE bölüm `/bolum` ile bildirilmiş olmalı (yoksa 400 `bolum-tamamlanmadi`); `sureMs`, bildirilen en iyiden 50 ms'den fazla hızlı olamaz.
+- Hata kodları: 403 `yasak` (arkadaş olmayanın hayaleti), 409 `arkadas-siniri` / `istek-siniri`, 400 `kendi-kodun`. `kapsam=arkadas` token ister.
 - Yalnızca bölüm **tamamlanınca** ve süre oyuncunun o bölümdeki en iyisiyse saklanır: yerelde (kendi hayaletin, çevrimdışı çalışır) ve sunucuda.
 - "Devam Et" (canlanma) kullanılmış koşu da geçerlidir; süre toplam süredir.
 

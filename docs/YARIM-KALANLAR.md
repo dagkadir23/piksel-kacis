@@ -11,10 +11,10 @@ Durum: ✅ bitti · 🔄 ajanda · ⏳ sırada · ⛔ yapılmayacak
 | 5 | Paket satın alma (elmas/altın paketleri, başlangıç paketi, karakter paketi, reklamsız) | 🔄 | Oyun ajanı (mağaza) + Expo ajanı (Play Billing) |
 | 6 | Yeni karakterler (altın/elmas ya da paketle) | 🔄 | 4d90111 8 çizim ✅; seçme ekranı + fiyatlar ajanda |
 | 7 | Bölümü olduğu yerden devam ettirme (reklam ya da elmas) | 🔄 | Oyun ajanı |
-| 8 | Her kullanıcıya profil | 🔄 | Oyun ajanı (ekran) + sunucu ajanı (API) |
-| 9 | Sıralama (en ileri gidenler) | 🔄 | Oyun ajanı (ekran) + sunucu ajanı (API) |
-| 10 | Arkadaş ekleme | 🔄 / ⏳ | Sunucu uçları ajanda; oyun tarafı oyun ajanı bitince |
-| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | 🔄 / ⏳ | Sunucu uçları ajanda; oyun tarafı oyun ajanı bitince |
+| 8 | Her kullanıcıya profil | 🔄 | Oyun ajanı (ekran); API ✅ (server/, KURULUM.md) |
+| 9 | Sıralama (en ileri gidenler) | 🔄 | Oyun ajanı (ekran); API ✅ |
+| 10 | Arkadaş ekleme | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5, test 63/63); oyun tarafı oyun ajanı bitince |
+| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5); oyun tarafı oyun ajanı bitince |
 | 12 | Gerçek zamanlı ortak oyun | ⛔ | Kullanıcı kararı: boşver |
 | 13 | Tüm testler | ⏳ | build, meta testleri, levels:check, sunucu test.mjs, Playwright duman testi |
 | 14 | APK'lar | ⏳ | Capacitor tam + demo, Expo tam + demo → `apk/` |
