@@ -1,0 +1,218 @@
+{
+  "spritesheets": [
+    {
+      "key": "coin",
+      "file": "coin.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 4,
+      "fps": 8
+    },
+    {
+      "key": "gem",
+      "file": "gem.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 4,
+      "fps": 6
+    },
+    {
+      "key": "button",
+      "file": "button.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "fps": 0,
+      "note": "kare0 yukarı, kare1 basılı"
+    },
+    {
+      "key": "door",
+      "file": "door.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 6,
+      "fps": 0,
+      "note": "kare 0-2 kapalı (üst,orta,alt), 3-5 açık; door.h karo kadar dikey: üst + orta*(h-2) + alt"
+    },
+    {
+      "key": "flag",
+      "file": "flag.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "fps": 4
+    },
+    {
+      "key": "checkpoint",
+      "file": "checkpoint.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "fps": 0,
+      "note": "kare0 pasif, kare1 aktif"
+    },
+    {
+      "key": "spring",
+      "file": "spring.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "fps": 0,
+      "note": "kare0 normal, kare1 gerilmiş (zıplatırken)"
+    },
+    {
+      "key": "mover",
+      "file": "mover.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 3,
+      "fps": 0,
+      "note": "kare0 sol, kare1 orta, kare2 sağ; karenin üst 6 px dolu, üstü hizala"
+    },
+    {
+      "key": "chaser",
+      "file": "chaser.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": 4,
+      "fps": 6,
+      "note": "32x32 kovalayan canavar"
+    },
+    {
+      "key": "player-blue",
+      "file": "player-blue.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur(40), 1 koş(41), 2 koş(42), 3 zıpla(45), 4 düş(46)"
+    },
+    {
+      "key": "player-green",
+      "file": "player-green.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur(40), 1 koş(41), 2 koş(42), 3 zıpla(45), 4 düş(46)"
+    },
+    {
+      "key": "player-red",
+      "file": "player-red.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur(40), 1 koş(41), 2 koş(42), 3 zıpla(45), 4 düş(46)"
+    },
+    {
+      "key": "player-yellow",
+      "file": "player-yellow.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur(40), 1 koş(41), 2 koş(42), 3 zıpla(45), 4 düş(46)"
+    },
+    {
+      "key": "player-purple",
+      "file": "player-purple.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur(40), 1 koş(41), 2 koş(42), 3 zıpla(45), 4 düş(46)"
+    },
+    {
+      "key": "chest",
+      "file": "chest.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 2,
+      "fps": 0,
+      "note": "kare0 kapalı, kare1 açık"
+    }
+  ],
+  "images": [
+    {
+      "key": "spike",
+      "file": "spike.png"
+    },
+    {
+      "key": "crate",
+      "file": "crate.png"
+    },
+    {
+      "key": "heart",
+      "file": "heart.png"
+    },
+    {
+      "key": "faller",
+      "file": "faller.png"
+    },
+    {
+      "key": "icon-coin",
+      "file": "icon-coin.png"
+    },
+    {
+      "key": "icon-gem",
+      "file": "icon-gem.png"
+    },
+    {
+      "key": "icon-heart",
+      "file": "icon-heart.png"
+    },
+    {
+      "key": "icon-lock",
+      "file": "icon-lock.png"
+    },
+    {
+      "key": "icon-star",
+      "file": "icon-star.png"
+    },
+    {
+      "key": "icon-pause",
+      "file": "icon-pause.png"
+    },
+    {
+      "key": "icon-left",
+      "file": "icon-left.png"
+    },
+    {
+      "key": "icon-right",
+      "file": "icon-right.png"
+    },
+    {
+      "key": "icon-jump",
+      "file": "icon-jump.png"
+    },
+    {
+      "key": "icon-fire",
+      "file": "icon-fire.png"
+    },
+    {
+      "key": "icon-sound",
+      "file": "icon-sound.png"
+    },
+    {
+      "key": "icon-quest",
+      "file": "icon-quest.png"
+    },
+    {
+      "key": "icon-shop",
+      "file": "icon-shop.png"
+    },
+    {
+      "key": "icon-gift",
+      "file": "icon-gift.png"
+    },
+    {
+      "key": "icon-key",
+      "file": "icon-key.png"
+    },
+    {
+      "key": "icon-trophy",
+      "file": "icon-trophy.png"
+    }
+  ]
+}
