@@ -18,6 +18,7 @@ Oyun → kabuk: `window.ReactNativeWebView.postMessage(JSON.stringify(msg))`
 | `{t:'satinal', id, sku}` | Satın alma başlat |
 | `{t:'geriYukle', id}` | Kalıcı satın almaları geri yükle |
 | `{t:'haptic', s:'light'\|'medium'\|'heavy'}` | Titreşim (yanıt yok) |
+| `{t:'paylas', id, metin}` | Sistem paylaşım penceresi (Expo `Share`); yanıt `{ok}` |
 
 Kabuk → oyun: `window.dispatchEvent(new CustomEvent('pk:yerel', {detail}))`
 

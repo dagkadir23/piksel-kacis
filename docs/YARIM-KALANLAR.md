@@ -7,14 +7,14 @@ Durum: ✅ bitti · 🔄 ajanda · ⏳ sırada · ⛔ yapılmayacak
 | 1 | Bölümlerin arkasına dünyalara göre ilerleyen arka plan | ✅ | 8a323d9 — 6 dünya × 4 katman, gün saati kayar |
 | 2 | Görüntü kalitesi | ✅ | 8a323d9 — kamera titremesi giderildi (cihaz pikseline hizalı takip) |
 | 3 | Expo'ya taşı | 🔄 | Expo ajanı — 88d4dab WIP; APK derlemesi (gradle) |
-| 4 | Ödüllü reklam teşvikleri (2x altın, ücretsiz elmas, çark, sandık; geçiş reklamı kuralları) | 🔄 | Oyun ajanı (oyun) + Expo ajanı (AdMob test kimlikleri) |
-| 5 | Paket satın alma (elmas/altın paketleri, başlangıç paketi, karakter paketi, reklamsız) | 🔄 | Oyun ajanı (mağaza) + Expo ajanı (Play Billing) |
-| 6 | Yeni karakterler (altın/elmas ya da paketle) | 🔄 | 4d90111 8 çizim ✅; seçme ekranı + fiyatlar ajanda |
-| 7 | Bölümü olduğu yerden devam ettirme (reklam ya da elmas) | 🔄 | Oyun ajanı |
-| 8 | Her kullanıcıya profil | 🔄 | Oyun ajanı (ekran); API ✅ (server/, KURULUM.md) |
-| 9 | Sıralama (en ileri gidenler) | 🔄 | Oyun ajanı (ekran); API ✅ |
-| 10 | Arkadaş ekleme | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5, test 63/63); oyun tarafı oyun ajanı bitince |
-| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5); oyun tarafı oyun ajanı bitince |
+| 4 | Ödüllü reklam teşvikleri (2x altın, ücretsiz elmas, çark, sandık anahtarı; geçiş reklamı kuralları) | 🔄 | Oyun tarafı ✅ (01d7a8d–e7a4f50, günde 12); Expo AdMob ajanda |
+| 5 | Paket satın alma (elmas/altın paketleri, başlangıç paketi, karakter paketi, reklamsız) | 🔄 | Mağaza ✅ (sahte modda test edildi); Expo Play Billing ajanda |
+| 6 | Yeni karakterler (altın/elmas ya da paketle) | ✅ | 13 karakter (8 yeni), seçme/önizleme, haftalık %30 teklif |
+| 7 | Bölümü olduğu yerden devam ettirme (reklam ya da elmas) | ✅ | reklam (deneme başına 1) ya da 10/20/40 elmas, 2,5 sn dokunulmazlık |
+| 8 | Her kullanıcıya profil | ✅ | ekran + API (server/, KURULUM.md); VPS'e kurulum bekliyor |
+| 9 | Sıralama (en ileri gidenler) | ✅ | En İleri / Yıldız; çevrimdışı önbellek |
+| 10 | Arkadaş ekleme | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5, test 63/63); oyun tarafı 🔄 arkadaş/hayalet ajanında |
+| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5); oyun tarafı 🔄 arkadaş/hayalet ajanında |
 | 12 | Gerçek zamanlı ortak oyun | ⛔ | Kullanıcı kararı: boşver |
 | 13 | Tüm testler | ⏳ | build, meta testleri, levels:check, sunucu test.mjs, Playwright duman testi |
 | 14 | APK'lar | ⏳ | Capacitor tam + demo, Expo tam + demo → `apk/` |
