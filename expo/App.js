@@ -5,11 +5,11 @@ import { BackHandler, Platform, StatusBar, StyleSheet, Text, View } from 'react-
 import { WebView } from 'react-native-webview';
 import { Asset } from 'expo-asset';
 import * as FileSystem from 'expo-file-system/legacy';
-import * as Haptics from 'expo-haptics';
 import * as NavigationBar from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useKeepAwake } from 'expo-keep-awake';
 import Constants from 'expo-constants';
+import { koprukur } from './kopru';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -76,17 +76,23 @@ export default function App() {
     return () => abone.remove();
   }, []);
 
-  // Oyundan gelen mesajlar: titreşim köprüsü
-  const mesaj = (e) => {
-    try {
-      const m = JSON.parse(e.nativeEvent.data);
-      if (m.t === 'haptic') {
-        const stil = m.s === 'heavy' ? Haptics.ImpactFeedbackStyle.Heavy
-          : m.s === 'medium' ? Haptics.ImpactFeedbackStyle.Medium
-          : Haptics.ImpactFeedbackStyle.Light;
-        Haptics.impactAsync(stil).catch(() => {});
-      }
-    } catch { /* sessiz */ }
+  // Oyun -> kabuk köprüsü (kopru.js): reklam, mağaza, paylaşım, titreşim. Yanıtlar pk:yerel olayıyla döner.
+  const yuklendi = useRef(false);
+  const kuyruk = useRef([]);
+  const gonderRaw = (d) => {
+    const js = "window.dispatchEvent(new CustomEvent('pk:yerel',{detail:" +
+      JSON.stringify(d).split(String.fromCharCode(8232)).join('\u2028').split(String.fromCharCode(8233)).join('\u2029') + "}));true;";
+    web.current?.injectJavaScript(js);
+  };
+  const gonder = (d) => { if (yuklendi.current) gonderRaw(d); else kuyruk.current.push(d); };
+  const kopru = useRef(null);
+  if (!kopru.current) kopru.current = koprukur(gonder);
+  const mesaj = (e) => kopru.current.mesaj(e.nativeEvent.data);
+  const yuklendiOlayi = () => {
+    SplashScreen.hideAsync().catch(() => {});
+    yuklendi.current = true;
+    // Oyun betikleri başlasın diye kısa gecikmeyle bekleyen yanıtları ilet, sonra açılış taraması
+    setTimeout(() => { kuyruk.current.splice(0).forEach(gonderRaw); kopru.current.acilis(); }, 1200);
   };
 
   return (
@@ -114,7 +120,7 @@ export default function App() {
           androidLayerType="hardware"
           setBuiltInZoomControls={false}
           onMessage={mesaj}
-          onLoadEnd={() => SplashScreen.hideAsync().catch(() => {})}
+          onLoadEnd={yuklendiOlayi}
           onError={(e) => setHata(e.nativeEvent.description)}
         />
       ) : null}
