@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "levels:check": "node scripts/seviye-dogrula.mjs",
-    "apk": "node scripts/apk.mjs"
+    "apk": "node scripts/apk.mjs",
+    "build:demo": "vite build --mode demo",
+    "apk:demo": "node scripts/apk.mjs --demo"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",

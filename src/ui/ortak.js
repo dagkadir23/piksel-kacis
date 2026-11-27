@@ -4,7 +4,7 @@ import { bus } from '../bus.js';
 import { getSave, getSetting } from '../meta/save.js';
 import { baslat } from '../meta/index.js';
 import { bolumSayisiKur } from '../meta/basarim.js';
-import { VIEW_H } from '../config.js';
+import { VIEW_H, MAX_LEVEL } from '../config.js';
 
 export const H = VIEW_H;
 export const C = {
@@ -19,7 +19,7 @@ export const sure = (ms) => { const t = Math.round(ms / 100) / 10; const m = Mat
 
 // ---- bölüm sayısı (dosyalardan) ----
 const dosyalar = import.meta.glob('../levels/*.json', { eager: true, query: '?url', import: 'default' });
-const numaralar = Object.keys(dosyalar).map((k) => +(k.match(/level-(\d+)\.json/)?.[1] || 0)).filter(Boolean);
+const numaralar = Object.keys(dosyalar).map((k) => +(k.match(/level-(\d+)\.json/)?.[1] || 0)).filter((n) => n && n <= MAX_LEVEL);
 export const BOLUM_SAYISI = numaralar.length ? Math.max(...numaralar) : 5;
 export const bolumVar = (id) => (numaralar.length ? numaralar.includes(id) : id <= 5);
 bolumSayisiKur(BOLUM_SAYISI);

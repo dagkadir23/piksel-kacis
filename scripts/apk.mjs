@@ -9,12 +9,13 @@ if (!existsSync('android/local.properties')) writeFileSync('android/local.proper
 env.PATH = `${env.JAVA_HOME}/bin;${env.PATH}`;
 const calistir = (c, cwd = '.') => execSync(c, { stdio: 'inherit', cwd, env });
 
-calistir('npx vite build');
+const demo = process.argv.includes('--demo');
+calistir(demo ? 'npx vite build --mode demo' : 'npx vite build');
 calistir('npx cap sync android');
 calistir(`"${resolve("android", "gradlew.bat")}" assembleDebug`, "android");
 const kaynak = join('android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 if (!existsSync(kaynak)) throw new Error('APK bulunamadı: ' + kaynak);
 mkdirSync('apk', { recursive: true });
-const hedef = join('apk', `PikselKacis-v${surum}.apk`);
+const hedef = join('apk', `PikselKacis-${demo ? 'demo-' : ''}v${surum}.apk`);
 copyFileSync(kaynak, hedef);
 console.log(`APK hazır: ${hedef} (${(statSync(hedef).size / 1048576).toFixed(1)} MB)`);

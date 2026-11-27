@@ -36,3 +36,6 @@ export const UNLOCKS = [
 ];
 
 export const SAVE_KEY = 'pikselkacis.save.v1';
+
+// Demo derlemesi: VITE_MAX_LEVEL=5 ile yalnızca ilk N bölüm pakete girer (npm run build:demo).
+export const MAX_LEVEL = Number(import.meta.env?.VITE_MAX_LEVEL) || Infinity;
