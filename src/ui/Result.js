@@ -1,6 +1,10 @@
 import Phaser from 'phaser';
-import { C, H, temel, yazi, panel, dugme, ikon, sayi, sure, sayTween, ucus, pop, zipla, kirmizi, notr, BOLUM_SAYISI } from './ortak.js';
-import { onComplete } from '../meta/akis.js';
+import { C, H, temel, yazi, panel, dugme, ikon, sayi, sure, sayTween, ucus, pop, zipla, kirmizi, notr, BOLUM_SAYISI, sahneGit } from './ortak.js';
+import { onComplete, raporSonucu } from '../meta/akis.js';
+import { gecisSay, odulluIste, hak } from '../meta/reklam.js';
+import { ekle } from '../meta/ekonomi.js';
+import { adSorulmali } from '../meta/profil.js';
+import { motivasyonMetni } from '../platform/sunucu.js';
 import { ilerlemeler, metin } from '../meta/gorevler.js';
 import { getSave } from '../meta/save.js';
 import { UNLOCKS } from '../config.js';
@@ -16,6 +20,7 @@ export class Result extends Phaser.Scene {
     this.W = W;
     if (!this.scene.isActive('Toast')) this.scene.launch('Toast');
     const p = this.p;
+    gecisSay(p); // geçiş reklamı sayacı (aynı yük bir kez sayılır)
     if (p.failed) this.basarisiz(W, p); else this.basarili(W, p);
   }
 
@@ -26,8 +31,8 @@ export class Result extends Phaser.Scene {
     yazi(this, W / 2, 114, NEDEN[p.reason] || 'Tekrar dene', 14, C.text, { bold: true });
     if (p.coins) { ikon(this, 'icon-coin', W / 2 - 52, 146, 18); yazi(this, W / 2 - 38, 146, `${sayi(p.coins)} altın toplamıştın`, 12, C.soft, { ox: 0 }); }
     yazi(this, W / 2, 178, 'Bir dahaki sefere olacak!', 12, C.soft);
-    const tekrar = dugme(this, W / 2 + 62, 246, 120, 36, 'Tekrar Dene', () => this.scene.start('Game', { levelId: p.levelId }), { size: 13 });
-    dugme(this, W / 2 - 62, 246, 100, 36, 'Menü', () => this.scene.start('Menu'), { ...notr, size: 13 });
+    const tekrar = dugme(this, W / 2 + 62, 246, 120, 36, 'Tekrar Dene', () => sahneGit(this, 'Game', { levelId: p.levelId }), { size: 13 });
+    dugme(this, W / 2 - 62, 246, 100, 36, 'Menü', () => sahneGit(this, 'Menu'), { ...notr, size: 13 });
     this.tweens.add({ targets: tekrar, scale: 1.04, duration: 700, yoyo: true, repeat: -1 });
   }
 
@@ -93,11 +98,29 @@ export class Result extends Phaser.Scene {
     // butonlar
     const sonraki = p.levelId < BOLUM_SAYISI;
     const by = 244;
-    dugme(this, solX + 52, by, 96, 36, 'Menü', () => this.scene.start('Menu'), { ...notr, size: 13 });
-    dugme(this, W / 2, by, 100, 36, 'Tekrar', () => this.scene.start('Game', { levelId: p.levelId }), { ...notr, size: 13 });
+    dugme(this, solX + 52, by, 96, 36, 'Menü', () => sahneGit(this, 'Menu'), { ...notr, size: 13 });
+    dugme(this, W / 2, by, 100, 36, 'Tekrar', () => sahneGit(this, 'Game', { levelId: p.levelId }), { ...notr, size: 13 });
     const sb = sonraki
-      ? dugme(this, W - 14 - 82, by, 164, 36, 'Sonraki Bölüm', () => this.scene.start('Game', { levelId: p.levelId + 1 }), { size: 14 })
-      : dugme(this, W - 14 - 82, by, 164, 36, 'Bölümler', () => this.scene.start('LevelSelect'), { size: 14 });
+      ? dugme(this, W - 14 - 82, by, 164, 36, 'Sonraki Bölüm', () => sahneGit(this, 'Game', { levelId: p.levelId + 1 }), { size: 14 })
+      : dugme(this, W - 14 - 82, by, 164, 36, 'Bölümler', () => sahneGit(this, 'LevelSelect'), { size: 14 });
+    this.ekler(W, p, o, solX, sagX, kolW);
     this.tweens.add({ targets: sb, scale: 1.04, duration: 700, yoyo: true, repeat: -1 });
+  }
+
+  // Altını 2 katına çıkar (ödüllü reklam), sıralama satırı, takma ad isteme
+  ekler(W, p, o, solX, sagX, kolW) {
+    const ikiKat = dugme(this, solX + kolW / 2, 214, kolW, 22, `Altını 2 katına çıkar (+${sayi(o.toplam)})`, async () => {
+      if (this.mesgul) return; this.mesgul = true; ikiKat.setEnabled(false);
+      if (await odulluIste('ikiKat')) { ekle('coins', o.toplam); ucus(this, solX + kolW / 2, 200, `+${sayi(o.toplam)} altın`, C.goldD, 14); ikiKat.setLabel('2 katına çıktı!'); }
+      else if (this.scene.isActive() && hak('ikiKat') > 0) ikiKat.setEnabled(true);
+      this.mesgul = false;
+    }, { size: 12, icon: 'icon-gift', iconSize: 14, fill: C.blue, edge: C.blueD, text: C.white });
+    if (hak('ikiKat') <= 0) ikiKat.setVisible(false);
+    // sıralama satırı: rapor yanıtı gelince (çevrimdışıysa hiç görünmez)
+    const sr = yazi(this, sagX + kolW / 2, 214, '', 12, C.greenD, { bold: true, wrap: kolW });
+    const rapor = raporSonucu(p);
+    rapor?.then((r) => { const m = motivasyonMetni(r); if (m && sr.active) { sr.setText(m); zipla(this, sr); } });
+    // takma ad: 2. bölüm bitişinde bir kez (atlanabilir)
+    if (adSorulmali()) this.time.delayedCall(2200, () => { if (this.scene.isActive() && !this._gidiyor) this.scene.launch('AdPenceresi', { ilk: true }); });
   }
 }

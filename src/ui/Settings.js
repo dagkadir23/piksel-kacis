@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { C, H, temel, yazi, panel, dugme, baslik, ikon, sayi, kirmizi, notr, engel } from './ortak.js';
 import { getSave, getSetting, setSetting, resetSave } from '../meta/save.js';
 import { toast } from '../meta/ortak.js';
+import { geriYukleAkis } from '../meta/satin.js';
 
 export class Settings extends Phaser.Scene {
   constructor() { super('Settings'); }
@@ -27,7 +28,12 @@ export class Settings extends Phaser.Scene {
       yazi(this, sx + 8, 98 + i * 18, a, 10, C.soft, { ox: 0 });
       yazi(this, sx + sw - 8, 98 + i * 18, sayi(v), 11, C.text, { ox: 1, bold: true });
     });
-    dugme(this, W / 2, 226, 240, 32, 'Kaydı Sıfırla', () => this.onay(), { ...kirmizi, size: 13 });
+    dugme(this, W / 2 - 100, 226, 192, 32, 'Satın alımları geri yükle', async () => {
+      if (this.mesgul) return; this.mesgul = true;
+      const r = await geriYukleAkis(); this.mesgul = false;
+      toast(!r.ok ? r.hata : r.n ? `${r.n} ürün geri yüklendi` : 'Geri yüklenecek yeni ürün bulunamadı', 'icon-shop');
+    }, { ...notr, size: 12 });
+    dugme(this, W / 2 + 100, 226, 192, 32, 'Kaydı Sıfırla', () => this.onay(), { ...kirmizi, size: 13 });
     yazi(this, W / 2, 257, 'Piksel Kaçış  ·  Kenney karoları (CC0)', 9, C.soft);
   }
   onay() {

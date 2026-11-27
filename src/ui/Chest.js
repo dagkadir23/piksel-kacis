@@ -4,6 +4,8 @@ import { sandikAc, anahtarSayisi, sonrakiAnahtar } from '../meta/sandik.js';
 import { SKINLER } from '../meta/magaza.js';
 import { getSave } from '../meta/save.js';
 import { toast } from '../meta/ortak.js';
+import { odulluIste, hak } from '../meta/reklam.js';
+import { ekle } from '../meta/ekonomi.js';
 
 export class Chest extends Phaser.Scene {
   constructor() { super('Chest'); }
@@ -25,7 +27,7 @@ export class Chest extends Phaser.Scene {
     this.bilgi.setText(`Anahtarın: ${k}`);
     const kalan = sonrakiAnahtar();
     this.alt.setText(`Her 3 bölümde 1 anahtar kazanırsın. Sonraki anahtara ${kalan} bölüm kaldı.`);
-    this.dugme.setLabel(k > 0 ? 'Sandığı Aç' : 'Anahtar yok');
+    this.dugme.setLabel(k > 0 ? 'Sandığı Aç' : hak('anahtar') > 0 ? 'Reklam izle: +1 anahtar' : 'Anahtar yok');
     this.dugme.setEnabled(true);
     this.dugme.setColors(k > 0 ? C.green : C.grey, k > 0 ? C.greenD : C.greyD);
   }
@@ -54,7 +56,10 @@ export class Chest extends Phaser.Scene {
   }
   ac() {
     if (this.mesgul) return;
-    if (anahtarSayisi() < 1) { toast('Anahtarın yok: her 3 bölümde 1 anahtar kazanırsın', 'icon-key'); return; }
+    if (anahtarSayisi() < 1) {
+      if (hak('anahtar') > 0) { this.mesgul = true; odulluIste('anahtar').then((ok) => { this.mesgul = false; if (ok) { ekle('keys', 1); toast('+1 anahtar kazandın', 'icon-key'); } if (this.scene.isActive()) this.yaz(); }); return; }
+      toast('Anahtarın yok: her 3 bölümde 1 anahtar kazanırsın', 'icon-key'); return;
+    }
     const r = sandikAc();
     if (!r) return;
     this.mesgul = true;

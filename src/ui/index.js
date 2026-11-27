@@ -8,9 +8,17 @@ import { Chest } from './Chest.js';
 import { Achievements } from './Achievements.js';
 import { Settings } from './Settings.js';
 import { Toast } from './Toast.js';
+import { Katman, katmanKur } from './Katman.js';
+import { Devam } from './Devam.js';
+import { AdPenceresi } from './AdPenceresi.js';
+import { Profile } from './Profile.js';
+import { Leaderboard } from './Leaderboard.js';
+import { Teklif } from './Teklif.js';
+import '../meta/satin.js'; // bekleyen satın alma dinleyicisi
 import { baslat } from '../meta/index.js';
 
 baslat(); // bus dinleyicilerini en başta kur (oyun doğrudan başlasa da görevler/ödüller işlensin)
 
 // Menu ilk sırada: A'nın sahneleri (Boot...) önce gelir, yoksa Menu açılır.
-export const metaScenes = [Menu, LevelSelect, Result, Quests, Shop, Daily, Chest, Achievements, Settings, Toast];
+export const metaScenes = [Menu, LevelSelect, Result, Quests, Shop, Daily, Chest, Achievements, Settings, Toast, Katman, Devam, AdPenceresi, Profile, Leaderboard, Teklif];
+export { katmanKur };

@@ -2,6 +2,8 @@
 import { getSave, writeSave } from './save.js';
 import { odulUygula } from './ekonomi.js';
 import { SKINLER } from './magaza.js';
+import { satinAl as kopruSatinAl, geriYukle as kopruGeriYukle, hataMetni, bekleyenSatinAlmaDinle } from '../platform/yerel.js';
+import { toast } from './ortak.js';
 
 export const NADIR_BASLANGIC = ['robot', 'ninja', 'astronot', 'purple'];
 export const URUNLER = [
@@ -64,3 +66,26 @@ export function baslangicPenceresiGerek(bugunAnahtar, dunAnahtar) {
   if (s.teklif.baslangicGosterildi || sahipKalici('baslangic_paketi')) return false;
   return bugunAnahtar === s.teklif.ilkGun || dunAnahtar === s.teklif.ilkGun;
 }
+
+// ---- köprüyle uçtan uca akış (arayüzden çağrılır) ----
+// Çözülür: { ok, ozet? } | { ok:false, iptal?, neden?, hata? }
+export async function urunAl(sku) {
+  try {
+    const r = await kopruSatinAl(sku);
+    const o = odulVer(r.sku || sku, r.token);
+    if (o.ok) return { ok: true, ozet: o.ozet };
+    return { ok: false, neden: o.neden, hata: o.neden === 'sahip' ? 'Bu ürüne zaten sahipsin.' : 'Bu satın alma zaten işlenmişti.' };
+  } catch (e) { return { ok: false, iptal: e.kod === 'iptal', hata: hataMetni(e.kod) }; }
+}
+export async function geriYukleAkis() {
+  try {
+    const r = await kopruGeriYukle();
+    const n = geriYukleIsle(r.skular);
+    return { ok: true, n, toplam: r.skular.length };
+  } catch (e) { return { ok: false, hata: hataMetni(e.kod) }; }
+}
+// Uygulama açılışında yarım kalmış satın alma (kabuk bildirir): ödülü işle
+bekleyenSatinAlmaDinle((d) => {
+  const o = odulVer(d.sku, d.token);
+  if (o.ok) toast(`Satın alma tamamlandı: ${odulMetniOzet(o.ozet)}`, 'icon-shop');
+});

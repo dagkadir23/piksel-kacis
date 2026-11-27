@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { TILE, PHYS } from '../config.js';
 import { bus } from '../bus.js';
 import { getSkin } from '../meta/save.js';
+import { devamSecenekleri } from '../meta/devam.js';
 import { ctl, resetCtl } from './input.js';
 import { sfx } from './sfx.js';
 import { buzz } from './haptics.js';
@@ -57,6 +58,7 @@ export class Game extends Phaser.Scene {
     resetCtl();
     this.finished = false; this.respawning = false;
     this.lives = 3; this.maxLives = 3;
+    this.devamSayisi = 0; this.devamReklam = false; this.devamBekle = false; this.gecmis = [];
     this.coins = 0; this.coinsTotal = 0; this.gems = new Set(); this.gemsTotal = 0;
     this.kills = 0; this.deaths = 0; this.damageTaken = 0; this.timeMs = 0;
     this.lastFire = -1e9; this.lastFireSeen = ctl.fireAt; this.pendingFire = -1e9;
@@ -82,7 +84,7 @@ export class Game extends Phaser.Scene {
     this.setupCamera();
 
     this.scale.on('resize', this.applyZoom, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.applyZoom, this));
+    this.events.once('shutdown', () => { this.scale.off('resize', this.applyZoom, this); this.scene.stop('Devam'); });
 
     this.hudScene = this.scene.get('Hud');
     this.scene.launch('Hud', { levelId: this.levelId });
@@ -567,6 +569,7 @@ export class Game extends Phaser.Scene {
     if (!this.respawning) this.timeMs += delta;
 
     p.update(time, dt);
+    if (p.onGround && !this.respawning && time - (this.sonKayit || 0) > 100) { this.sonKayit = time; this.gecmis.push({ t: time, x: p.cx, y: p.bottom }); if (this.gecmis.length > 10) this.gecmis.shift(); }
     this.handleFire(time);
     this.updateEnemies(time, dt);
     this.updateMovers(dt);
@@ -1024,7 +1027,54 @@ export class Game extends Phaser.Scene {
     this.time.delayedCall(950, () => this.goResult(payload));
   }
 
+  // Tüm canlar bitti: "Devam Et" penceresi (zaman aşımı hariç). Vazgeçilirse ya da pencere yoksa gerçek başarısızlık.
   fail(reason, extra = {}) {
+    if (this.finished) return;
+    if (!extra.timeout && this.scene.manager.keys.Devam) { this.devamTeklif(reason); return; }
+    this.failSon(reason, extra);
+  }
+
+  devamTeklif(reason) {
+    this.finished = true; this.devamBekle = true;
+    sfx('lose');
+    this.physics.pause();
+    this.player.frozen = true;
+    this.player.sprite.setAlpha(1).setVisible(true).setFlipY(true);
+    const s = devamSecenekleri({ sayi: this.devamSayisi, reklam: this.devamReklam });
+    this.scene.launch('Devam', { g: this, sayi: this.devamSayisi, reklam: s.reklam, reklamKullanildi: this.devamReklam, reason });
+    this.devamNeden = reason;
+  }
+
+  // Devam Et: son sağlam konumda (kontrol noktasında değil), tam canla, kısa dokunulmazlıkla
+  devamEt(yontem) {
+    if (!this.devamBekle) return;
+    this.devamBekle = false; this.devamSayisi++;
+    if (yontem === 'reklam') this.devamReklam = true;
+    const p = this.player;
+    const eski = this.gecmis.filter((g) => this.now - g.t >= 450);
+    const r = eski.length ? eski[eski.length - 1] : (this.gecmis[0] || this.respawnPt);
+    this.lives = this.maxLives;
+    this.finished = false; this.respawning = false;
+    p.sprite.setFlipY(false).setVisible(true);
+    p.frozen = false; p.b.enable = true;
+    p.b.reset(r.x, r.y - BODY_H / 2);
+    p.b.setVelocity(0, 0);
+    p.jumping = false; p.doubleUsed = false; p.cuttable = false;
+    p.invulnUntil = this.now + 2500;
+    this.look = 24; this.camT.x = r.x + this.look; this.camT.y = r.y - 24;
+    this.snapCamera();
+    if (this.chaser) { this.chaser.x = Math.min(this.chaser.x, r.x - 12 * T); this.chaser.t = 0; }
+    this.physics.resume();
+    this.cameras.main.fadeIn(160, 252, 223, 205);
+  }
+  devamVazgec() {
+    if (!this.devamBekle) return;
+    this.devamBekle = false;
+    this.finished = false;
+    this.failSon(this.devamNeden || 'dead', {});
+  }
+
+  failSon(reason, extra = {}) {
     if (this.finished) return;
     this.finished = true;
     const payload = this.basePayload();

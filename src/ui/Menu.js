@@ -4,6 +4,8 @@ import { getSave, getSkin, enYuksekAcik } from '../meta/save.js';
 import { alinabilir } from '../meta/gorevler.js';
 import { takvimDurum, carkHazir } from '../meta/gunluk.js';
 import { alinabilirSayisi } from '../meta/basarim.js';
+import { baslangicPenceresiGerek } from '../meta/satin.js';
+import { gunAnahtari, dunAnahtari } from '../meta/ortak.js';
 
 const GY = 238; // zemin üst çizgisi
 
@@ -16,6 +18,7 @@ export class Menu extends Phaser.Scene {
     if (!this.scene.isActive('Toast')) this.scene.launch('Toast');
     this.sahne(W);
     this.arayuz(W);
+    if (getSave().stats.levelsDone >= 1 && baslangicPenceresiGerek(gunAnahtari(), dunAnahtari())) this.time.delayedCall(600, () => this.scene.launch('Teklif'));
   }
 
   // ---- hareketli arka plan ----
@@ -128,7 +131,7 @@ export class Menu extends Phaser.Scene {
     this.tweens.add({ targets: oyna, scale: 1.03, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     // ızgara
-    const pad = 16, gap = 8, bw = (W - pad * 2 - gap * 3) / 4, bh = 34;
+    const pad = 8, gap = 4, bw = (W - pad * 2 - gap * 4) / 5, bh = 34;
     const liste = [
       ['Bölümler', 'icon-map', 'LevelSelect', null],
       ['Görevler', 'icon-quest', 'Quests', () => alinabilir() > 0],
@@ -137,12 +140,14 @@ export class Menu extends Phaser.Scene {
       ['Günlük', 'icon-gift', 'Daily', () => takvimDurum().alinabilir],
       ['Çark', 'icon-wheel', 'Daily', () => carkHazir(), { sekme: 'cark' }],
       ['Sandık', 'icon-chest', 'Chest', () => getSave().keys > 0],
+      ['Profil', 'icon-user', 'Profile', null],
+      ['Sıralama', 'icon-board', 'Leaderboard', null],
       ['Ayarlar', 'icon-gear', 'Settings', null],
     ];
     this.dugmeler = [];
     liste.forEach(([ad, ik, sahne, nk, veri], i) => {
-      const cx = pad + bw / 2 + (i % 4) * (bw + gap), cy = 152 + Math.floor(i / 4) * 40;
-      const d = dugme(this, cx, cy, bw, bh, ad, () => this.scene.start(sahne, veri), { icon: ik, iconSize: 18, size: 12, fill: C.panel, edge: C.edge });
+      const cx = pad + bw / 2 + (i % 5) * (bw + gap), cy = 152 + Math.floor(i / 5) * 40;
+      const d = dugme(this, cx, cy, bw, bh, ad, () => this.scene.start(sahne, veri), { icon: ik, iconSize: 16, size: 12, fill: C.panel, edge: C.edge });
       this.dugmeler.push([d, nk]);
     });
     const yenile = () => { for (const [d, nk] of this.dugmeler) d.nokta(nk ? nk() : false); };

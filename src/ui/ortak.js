@@ -6,6 +6,8 @@ import { baslat } from '../meta/index.js';
 import { bolumSayisiKur } from '../meta/basarim.js';
 import { VIEW_H, MAX_LEVEL } from '../config.js';
 import { RES, fitUiCamera, mantiksal, surukleme } from '../res.js';
+import { gecisGerek, gecisGosterildi } from '../meta/reklam.js';
+import { reklamGecis } from '../platform/yerel.js';
 
 export const H = VIEW_H;
 export const C = {
@@ -77,6 +79,8 @@ const CIZ = {
   gear: (g) => { g.fillStyle(C.text).fillCircle(0, 0, 6); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.fillRect(Math.cos(a) * 6.5 - 1.5, Math.sin(a) * 6.5 - 1.5, 3, 3); } g.fillStyle(C.panel).fillCircle(0, 0, 2.5); },
   trophy: (g) => { g.fillStyle(C.gold).fillRoundedRect(-5, -8, 10, 8, 2).fillRect(-1.5, 0, 3, 4).fillRect(-5, 4, 10, 3); g.lineStyle(1.5, C.goldD).strokeCircle(-6, -4, 2.5).strokeCircle(6, -4, 2.5); },
   wheel: (g) => { g.fillStyle(C.blue).fillCircle(0, 0, 8); g.fillStyle(C.gold).slice(0, 0, 8, 0, Math.PI / 2, false).fillPath(); g.fillStyle(C.red).slice(0, 0, 8, Math.PI, Math.PI * 1.5, false).fillPath(); g.fillStyle(C.white).fillCircle(0, 0, 2); },
+  user: (g) => { g.fillStyle(C.text).fillCircle(0, -3, 4.5); g.fillRoundedRect(-7, 3, 14, 6, 3); g.fillStyle(C.panel).fillCircle(0, -3, 2); },
+  board: (g) => { g.fillStyle(C.gold).fillRect(-3, -7, 6, 14); g.fillStyle(C.edge).fillRect(-8, -2, 5, 9).fillRect(3, 1, 5, 6); g.fillStyle(C.text).fillRect(-8, 7, 16, 1.5); },
   back: (g) => { g.fillStyle(C.text).fillTriangle(-7, 0, 0, -7, 0, 7).fillRect(-1, -2.5, 8, 5); },
   check: (g) => { g.lineStyle(3, C.greenD).beginPath().moveTo(-6, 0).lineTo(-2, 5).lineTo(6, -5).strokePath(); },
   map: (g) => { g.fillStyle(C.green).fillRoundedRect(-8, -6, 16, 12, 2); g.fillStyle(C.greenD).fillRect(-8, -1, 16, 2); g.fillStyle(C.red).fillCircle(3, -2, 2); },
@@ -268,3 +272,30 @@ export function odulSatir(s, cont, xSag, y, odul, o = {}) {
 }
 export function dunyaPos(obj) { const m = obj.getWorldTransformMatrix(); return { x: m.tx, y: m.ty }; }
 export const saatMetni = (ms) => { const t = Math.max(0, Math.floor(ms / 1000)); const p = (n) => String(n).padStart(2, '0'); return `${p(Math.floor(t / 3600))}:${p(Math.floor(t / 60) % 60)}:${p(t % 60)}`; };
+
+// Animasyonlu karakter (ayakta ↔ zıplama kareleri). Sahne başına tek zamanlayıcı; yok edilen nesneler atlanır.
+export function canliKarakter(s, id, x, y, olcek = 3) {
+  const o = oyuncuGorsel(s, id, x, y, olcek);
+  const k = 'player-' + id;
+  if (!o.setFrame || !s.textures.exists(k) || s.textures.get(k).frameTotal < 6) return o;
+  o.setFrame(3);
+  (s._canli ||= []).push(o);
+  if (!s._canliT) {
+    s._canliT = s.time.addEvent({ delay: 220, loop: true, callback: () => {
+      s._canliK = (s._canliK || 0) ^ 1;
+      s._canli = s._canli.filter((q) => q.active);
+      for (const q of s._canli) q.setFrame(3 + s._canliK);
+    } });
+  }
+  return o;
+}
+
+// Bölüm sonrası sahne geçişi: gerekirse önce geçiş reklamı (reklamsız sahibi/erken bölümlerde yok).
+export function sahneGit(s, anahtar, veri) {
+  if (s._gidiyor) return;
+  s._gidiyor = true;
+  if (gecisGerek()) { gecisGosterildi(); reklamGecis().then(() => s.scene.start(anahtar, veri)); }
+  else s.scene.start(anahtar, veri);
+}
+// Nadirlik etiketi: ad + renk
+export const NADIR_RENK = { sira: C.soft, nadir: C.blueD, efsane: C.goldD };

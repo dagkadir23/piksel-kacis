@@ -5,7 +5,7 @@ import '@fontsource/tiny5/latin-ext-400.css';
 import '@fontsource/tiny5/latin-400.css';
 import { RES, resHesapla } from './res.js';
 import { gameScenes } from './game/index.js';
-import { metaScenes } from './ui/index.js';
+import { metaScenes, katmanKur } from './ui/index.js';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -20,6 +20,8 @@ const game = new Phaser.Game({
   physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
   scene: [...gameScenes, ...metaScenes],
 });
+
+katmanKur(game); // kabuk yokken sahte reklam/satın alma arayüzü
 
 // Döndürme/yeniden boyutlandırma: RES değiştiyse tuvali güncelle; sahneler 'resize' olayında kendini kurar.
 let bekle = 0;
