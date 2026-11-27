@@ -28,8 +28,9 @@ $yol = '/' . trim($yol, '/');
 try {
     $gövde = [];
     if ($yontem === 'POST') {
-        $ham = file_get_contents('php://input', false, null, 0, 4097) ?: '';
-        if (strlen($ham) > 4096) throw new HttpHata(413, 'cok-buyuk');
+        $sinir = $yol === '/hayalet' ? 98304 : 4096; // 64 KB ikili veri = ~87 KB base64
+        $ham = file_get_contents('php://input', false, null, 0, $sinir + 1) ?: '';
+        if (strlen($ham) > $sinir) throw new HttpHata(413, 'cok-buyuk');
         if ($ham !== '') {
             $gövde = json_decode($ham, true);
             if (!is_array($gövde)) throw new HttpHata(400, 'json-gecersiz');
@@ -41,6 +42,13 @@ try {
     if (preg_match('#^/profil/(\d{1,12})$#', $yol, $m) && $yontem === 'GET') yanit(200, uc_profil_getir((int)$m[1]));
     if ($yol === '/bolum' && $yontem === 'POST') yanit(200, uc_bolum($gövde));
     if ($yol === '/siralama' && $yontem === 'GET') yanit(200, uc_siralama($_GET));
+    if ($yol === '/arkadas/ekle' && $yontem === 'POST') yanit(200, uc_arkadas_ekle($gövde));
+    if ($yol === '/arkadas/yanit' && $yontem === 'POST') yanit(200, uc_arkadas_yanit($gövde));
+    if ($yol === '/arkadas/sil' && $yontem === 'POST') yanit(200, uc_arkadas_sil($gövde));
+    if ($yol === '/arkadas' && $yontem === 'GET') yanit(200, uc_arkadas_liste());
+    if ($yol === '/hayalet' && $yontem === 'POST') yanit(200, uc_hayalet_kaydet($gövde));
+    if (preg_match('#^/hayalet/arkadaslar/(\d{1,3})$#', $yol, $m) && $yontem === 'GET') yanit(200, uc_hayalet_arkadaslar((int)$m[1]));
+    if (preg_match('#^/hayalet/(\d{1,12})/(\d{1,3})$#', $yol, $m) && $yontem === 'GET') yanit(200, uc_hayalet_getir((int)$m[1], (int)$m[2]));
     if ($yol === '/saglik' && $yontem === 'GET') { db(); yanit(200, ['tamam' => true]); }
 
     throw new HttpHata(404, 'bulunamadi');

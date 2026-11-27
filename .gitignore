@@ -11,4 +11,5 @@ expo/ios/
 expo/.expo/
 expo/dist/
 expo/assets/oyun/oyun.html
-server/veri/
+server/veri/*
+!server/veri/.gitkeep

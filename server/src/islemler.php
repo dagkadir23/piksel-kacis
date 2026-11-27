@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/kimlik.php';
 require_once __DIR__ . '/dogrulama.php';
+require_once __DIR__ . '/arkadas.php';
 
 const MAX_BOLUM = 150;
 const MIN_SURE_MS = 8000;
@@ -69,6 +70,7 @@ function profil_dizi(array $o): array
         'enIleriBolum' => (int)$o['en_ileri_bolum'],
         'yildiz' => (int)$o['toplam_yildiz'],
         'sira' => sira_ilerleme($o),
+        'arkadasKodu' => $o['arkadas_kodu'],
     ];
 }
 
@@ -109,10 +111,10 @@ function uc_kayit(array $g): array
         $token = token_uret();
         $pdo->prepare('UPDATE oyuncular SET token_karma = ?, son_gorulme = ? WHERE id = ?')
             ->execute([token_karma($token), time(), $var['id']]);
-        return ['oyuncuId' => (int)$var['id'], 'token' => $token, 'ad' => $var['ad'], 'adDegisti' => false, 'mevcut' => true];
+        return ['oyuncuId' => (int)$var['id'], 'token' => $token, 'ad' => $var['ad'], 'arkadasKodu' => $var['arkadas_kodu'], 'adDegisti' => false, 'mevcut' => true];
     }
 
-    if (!istek_siniri('kayit:' . istemci_ip(), 10, 3600)) throw new HttpHata(429, 'cok-istek');
+    if (!istek_siniri('kayit:' . istemci_ip(), (int)(getenv('PIKSEL_KAYIT_LIMIT') ?: 10), 3600)) throw new HttpHata(429, 'cok-istek');
 
     $ad = is_string($g['ad'] ?? null) ? trim($g['ad']) : '';
     $sebep = ad_denetle($ad);
@@ -127,11 +129,11 @@ function uc_kayit(array $g): array
         if ($sebep !== null) { $ad = uygun_rastgele_ad(); $adDegisti = true; }
         $token = token_uret();
         try {
-            $pdo->prepare('INSERT INTO oyuncular (cihaz_id, token_karma, ad, ad_kucuk, karakter, en_ileriye_ulasma, olusturma, son_gorulme)
-                           VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-                ->execute([$cihaz, token_karma($token), $ad, ad_anahtari($ad), $karakter, $simdi, $simdi, $simdi]);
+            $pdo->prepare('INSERT INTO oyuncular (cihaz_id, token_karma, ad, ad_kucuk, karakter, en_ileriye_ulasma, olusturma, son_gorulme, arkadas_kodu)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$cihaz, token_karma($token), $ad, ad_anahtari($ad), $karakter, $simdi, $simdi, $simdi, $kod = kod_uret($pdo)]);
             $id = (int)$pdo->lastInsertId();
-            $r = ['oyuncuId' => $id, 'token' => $token, 'ad' => $ad, 'adDegisti' => $adDegisti, 'mevcut' => false];
+            $r = ['oyuncuId' => $id, 'token' => $token, 'ad' => $ad, 'arkadasKodu' => $kod, 'adDegisti' => $adDegisti, 'mevcut' => false];
             if ($adDegisti && $sebep) $r['adSebep'] = $sebep;
             return $r;
         } catch (PDOException $e) {
@@ -242,7 +244,15 @@ function uc_siralama(array $q): array
     $sirala = $tur === 'ilerleme'
         ? 'en_ileri_bolum DESC, toplam_yildiz DESC, en_ileriye_ulasma ASC, id ASC'
         : 'toplam_yildiz DESC, en_ileri_bolum DESC, en_ileriye_ulasma ASC, id ASC';
-    $st = db()->prepare("SELECT * FROM oyuncular WHERE en_ileri_bolum >= 1 ORDER BY $sirala LIMIT $limit");
+    if (($q['kapsam'] ?? '') === 'arkadas') {
+        if (!$ben) throw new HttpHata(401, 'yetkisiz');
+        $ids = arkadas_idleri((int)$ben['id']);
+        $ids[] = (int)$ben['id'];
+        $in = implode(',', array_map('intval', $ids));
+        $st = db()->prepare("SELECT * FROM oyuncular WHERE id IN ($in) AND en_ileri_bolum >= 1 ORDER BY $sirala LIMIT $limit");
+    } else {
+        $st = db()->prepare("SELECT * FROM oyuncular WHERE en_ileri_bolum >= 1 ORDER BY $sirala LIMIT $limit");
+    }
     $st->execute();
     $liste = [];
     $i = 0;
@@ -253,7 +263,13 @@ function uc_siralama(array $q): array
     $benDizi = null;
     if ($ben) {
         $ben = oyuncu_getir((int)$ben['id']);
-        $benDizi = ['sira' => $tur === 'ilerleme' ? sira_ilerleme($ben) : sira_yildiz($ben), 'oyuncuId' => (int)$ben['id'], 'ad' => $ben['ad'],
+        $benSira = $tur === 'ilerleme' ? sira_ilerleme($ben) : sira_yildiz($ben);
+        if (isset($ids)) { // arkadaş kapsamı: sıra arkadaşlar + ben içinde
+            $benSira = null;
+            foreach ($liste as $l) if ($l['oyuncuId'] === (int)$ben['id']) $benSira = $l['sira'];
+            if ($benSira === null && (int)$ben['en_ileri_bolum'] >= 1) $benSira = arkadas_sirasi($ben, $ids, $tur);
+        }
+        $benDizi = ['sira' => $benSira, 'oyuncuId' => (int)$ben['id'], 'ad' => $ben['ad'],
                     'karakter' => $ben['karakter'], 'enIleriBolum' => (int)$ben['en_ileri_bolum'], 'yildiz' => (int)$ben['toplam_yildiz']];
     }
     return ['liste' => $liste, 'ben' => $benDizi];

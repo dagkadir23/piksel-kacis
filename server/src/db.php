@@ -62,6 +62,35 @@ function goc(PDO $pdo): void
             sayi INTEGER NOT NULL,
             PRIMARY KEY (anahtar, pencere)
         ) WITHOUT ROWID;',
+        // 2: arkadaş kodu, arkadaşlık, hayalet, olaylar
+        'ALTER TABLE oyuncular ADD COLUMN arkadas_kodu TEXT;
+        CREATE UNIQUE INDEX ix_oyuncu_kod ON oyuncular(arkadas_kodu);
+        CREATE TABLE arkadasliklar (
+            gonderen_id INTEGER NOT NULL REFERENCES oyuncular(id) ON DELETE CASCADE,
+            alici_id INTEGER NOT NULL REFERENCES oyuncular(id) ON DELETE CASCADE,
+            durum TEXT NOT NULL,
+            zaman INTEGER NOT NULL,
+            PRIMARY KEY (gonderen_id, alici_id)
+        ) WITHOUT ROWID;
+        CREATE INDEX ix_ark_alici ON arkadasliklar(alici_id, durum);
+        CREATE TABLE hayaletler (
+            oyuncu_id INTEGER NOT NULL REFERENCES oyuncular(id) ON DELETE CASCADE,
+            bolum INTEGER NOT NULL,
+            sure_ms INTEGER NOT NULL,
+            veri BLOB NOT NULL,
+            zaman INTEGER NOT NULL,
+            PRIMARY KEY (oyuncu_id, bolum)
+        ) WITHOUT ROWID;
+        CREATE TABLE olaylar (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            alici_id INTEGER NOT NULL REFERENCES oyuncular(id) ON DELETE CASCADE,
+            tur TEXT NOT NULL,
+            kaynak_id INTEGER NOT NULL REFERENCES oyuncular(id) ON DELETE CASCADE,
+            bolum INTEGER NOT NULL,
+            sure_ms INTEGER NOT NULL,
+            zaman INTEGER NOT NULL
+        );
+        CREATE INDEX ix_olay_alici ON olaylar(alici_id, zaman DESC);',
     ];
     $sürüm = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
     for ($i = $sürüm; $i < count($göçler); $i++) {
@@ -70,6 +99,12 @@ function goc(PDO $pdo): void
             // Yarışta başka süreç göçü yapmış olabilir
             if ((int)$pdo->query('PRAGMA user_version')->fetchColumn() > $i) { $pdo->exec('COMMIT'); continue; }
             $pdo->exec($göçler[$i]);
+            if ($i === 1) { // mevcut oyunculara arkadaş kodu ata
+                require_once __DIR__ . '/arkadas.php';
+                $ids = $pdo->query('SELECT id FROM oyuncular WHERE arkadas_kodu IS NULL')->fetchAll(PDO::FETCH_COLUMN);
+                $up = $pdo->prepare('UPDATE oyuncular SET arkadas_kodu = ? WHERE id = ?');
+                foreach ($ids as $id) $up->execute([kod_uret($pdo), $id]);
+            }
             $pdo->exec('PRAGMA user_version = ' . ($i + 1));
             $pdo->exec('COMMIT');
         } catch (Throwable $e) {
