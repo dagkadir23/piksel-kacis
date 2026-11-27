@@ -10,7 +10,11 @@
     "levels:check": "node scripts/seviye-dogrula.mjs",
     "apk": "node scripts/apk.mjs",
     "build:demo": "vite build --mode demo",
-    "apk:demo": "node scripts/apk.mjs --demo"
+    "apk:demo": "node scripts/apk.mjs --demo",
+    "build:expo": "vite build && node scripts/tek-dosya.mjs",
+    "build:expo:demo": "vite build --mode demo && node scripts/tek-dosya.mjs",
+    "apk:expo": "node scripts/apk-expo.mjs",
+    "apk:expo:demo": "node scripts/apk-expo.mjs --demo"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",

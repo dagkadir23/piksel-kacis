@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Piksel Kaçış",
+    "slug": "piksel-kacis",
+    "version": "0.3.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FCDFCD",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ziat.pikselkacis.expo"
+    },
+    "android": {
+      "package": "com.ziat.pikselkacis.expo",
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "backgroundColor": "#FCDFCD",
+        "foregroundImage": "./assets/adaptive-foreground.png"
+      },
+      "navigationBar": {
+        "visible": "immersive",
+        "behavior": "overlay-swipe"
+      }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FCDFCD",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      "expo-navigation-bar",
+      "expo-asset"
+    ],
+    "extra": {
+      "devUrl": ""
+    }
+  }
+}
