@@ -65,6 +65,7 @@ export function bolumBitti(p) {
   s.coins += detay.toplam;
   s.gems += yeniElmaslar.length;
   s.stats.levelsDone++;
+  s.stats.playMs += p.timeMs || 0;
   if (ilk) s.stats.firstClears++;
   if ((p.damageTaken || 0) === 0) s.stats.noDamage++;
   s.chest.progress++;

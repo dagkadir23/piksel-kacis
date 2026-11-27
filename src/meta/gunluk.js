@@ -34,12 +34,14 @@ export const CARK = [
   { w: 28, coins: 30 }, { w: 22, coins: 60 }, { w: 14, coins: 100 }, { w: 4, coins: 300 },
   { w: 12, gems: 1 }, { w: 5, gems: 3 }, { w: 9, keys: 1 }, { w: 6, coins: 150 },
 ];
-export const carkHazir = () => getSave().daily.lastSpin !== gunAnahtari();
+export const carkHazir = () => getSave().daily.lastSpin !== gunAnahtari() || getSave().daily.ekCark > 0;
+// Ödüllü reklamla kazanılan ek çevirme
+export function carkEkHakVer() { getSave().daily.ekCark++; writeSave(); }
 export function carkCevir(rng = Math.random) {
   if (!carkHazir()) return null;
   const s = getSave();
   const dilim = agirlikliSec(CARK, rng);
-  s.daily.lastSpin = gunAnahtari();
+  if (s.daily.lastSpin === gunAnahtari()) s.daily.ekCark--; else s.daily.lastSpin = gunAnahtari();
   s.stats.spins++;
   odulUygula(dilim);
   writeSave();

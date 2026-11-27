@@ -1,8 +1,8 @@
 // Sürümlü kayıt. Dışa aktarılan sözleşme imzaları: getSave, writeSave, getSkin, getSetting, isLevelUnlocked.
 import { SAVE_KEY } from '../config.js';
-import { ev } from './ortak.js';
+import { ev, gunAnahtari } from './ortak.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const varsayilan = () => ({
   v: SAVE_VERSION,
@@ -12,12 +12,17 @@ const varsayilan = () => ({
   settings: { sound: true, music: true, haptics: true },
   stats: {
     coin: 0, gem: 0, kill: 0, jump: 0, shoot: 0, stomp: 0, button: 0, death: 0,
-    levelsDone: 0, firstClears: 0, noDamage: 0, chestsOpened: 0, spins: 0, questsDone: 0, dailyClaims: 0, coinsSpent: 0,
+    levelsDone: 0, playMs: 0, firstClears: 0, noDamage: 0, chestsOpened: 0, spins: 0, questsDone: 0, dailyClaims: 0, coinsSpent: 0,
   },
   quests: { day: '', list: [], bonusClaimed: false, week: '', weekly: null },
-  daily: { streak: 0, lastClaim: '', lastSpin: '' },
+  daily: { streak: 0, lastClaim: '', lastSpin: '', ekCark: 0 },
   chest: { progress: 0 },  // anahtar için tamamlanan bölüm sayacı
   ach: {},                 // { [id]: { done, claimed } }
+  profil: { ad: '', adSoruldu: false, adBekliyor: false, oyuncuId: 0, token: '', cihazId: '', arkadasKodu: '' },
+  reklam: { gun: '', odullu: 0, elmas: 0, cark: 0, anahtar: 0, gecisSayac: 0, sonGecis: 0 }, // gün bazlı sayaçlar
+  satin: { tokenlar: [], kalici: [] },   // işlenmiş satın alma token'ları, sahip olunan kalıcı SKU'lar
+  teklif: { ilkGun: '', baslangicGosterildi: false },
+  sunucu: { kuyruk: [], siralama: {}, son: null }, // çevrimdışı bölüm raporları, sıralama önbelleği
 });
 
 function birlestir(taban, kayit) {
@@ -47,6 +52,7 @@ export function goc(ham) {
   }
   const out = birlestir(varsayilan(), s);
   out.v = SAVE_VERSION;
+  if (!out.teklif.ilkGun) out.teklif.ilkGun = gunAnahtari();
   if (!out.skins.includes('blue')) out.skins.unshift('blue');
   if (!out.skins.includes(out.skin)) out.skin = 'blue';
   return out;

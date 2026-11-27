@@ -16,7 +16,7 @@ export function sandikAc(rng = Math.random) {
   if (s.keys < 1) return null;
   s.keys--;
   s.stats.chestsOpened++;
-  const kilitli = SKINLER.filter((k) => !s.skins.includes(k.id));
+  const kilitli = SKINLER.filter((k) => !s.skins.includes(k.id) && k.nadirlik !== 'efsane');
   let t = agirlikliSec(TABLO, rng).tur;
   if (t === 'parca' && !kilitli.length) t = 'coins';
   let sonuc;

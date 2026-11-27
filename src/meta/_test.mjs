@@ -25,8 +25,9 @@ t = new Date(2026, 10, 23, 10, 0, 0);
 depo['pikselkacis.save.v1'] = JSON.stringify({ coins: 40, gems: 1, levels: { 1: { done: true, gems: [0], bestMs: 9000 } }, skin: 'green', settings: { sound: false } });
 save._onbellekSil();
 let s = save.getSave();
-assert(s.v === 2 && s.coins === 40 && s.skins.includes('green') && s.settings.music === true && s.settings.sound === false, 'v1 -> v2 göç');
+assert(s.v === 3 && s.coins === 40 && s.skins.includes('green') && s.settings.music === true && s.settings.sound === false, 'v1 -> v3 göç (eski alanlar korunur, yeniler eklenir)');
 assert(save.isLevelUnlocked(2) && !save.isLevelUnlocked(3), 'bölüm kilidi');
+assert(s.profil && s.reklam && s.satin.tokenlar.length === 0 && s.teklif.ilkGun === '2026-11-23' && s.stats.playMs === 0 && s.daily.ekCark === 0, 'göçte yeni alanlar varsayılanla geldi');
 save.resetSave();
 
 // görev seçimi deterministik
@@ -100,4 +101,72 @@ save.resetSave(); bas.kontrol();
 assert(bas.BASARIMLAR.length >= 20, 'en az 20 başarım: ' + bas.BASARIMLAR.length);
 eko.bolumBitti({ levelId: 1, coins: 1, gems: [], timeMs: 1, damageTaken: 0 }); bas.kontrol();
 assert(save.getSave().ach['ilk-bolum'].done && bas.odulAl('ilk-bolum') && !bas.odulAl('ilk-bolum'), 'başarım aç + bir kez al');
+
+// ---- para kazanma: reklam sınırı, devam fiyatı, satın alma token'ı, göç ----
+const rek = await import('./reklam.js');
+const dev = await import('./devam.js');
+const sat = await import('./satin.js');
+const pro = await import('./profil.js');
+const sun = await import('../platform/sunucu.js');
+
+save.resetSave(); t = new Date(2026, 10, 23, 10);
+assert(rek.hak('elmas') === 3 && rek.hak('cark') === 1 && rek.hak('devam') === 12, 'ödüllü hak başlangıcı');
+for (let i = 0; i < 3; i++) rek.hakKullan('elmas');
+assert(rek.hak('elmas') === 0 && rek.hak('anahtar') === 2 && rek.hak('devam') === 9, 'tür sınırı dolar, genel sınır azalır');
+for (let i = 0; i < 9; i++) rek.hakKullan('devam');
+assert(rek.hak('devam') === 0 && rek.hak('anahtar') === 0, 'günlük toplam 12 sınırı');
+t = new Date(2026, 10, 24, 8);
+assert(rek.hak('elmas') === 3 && rek.hak('devam') === 12, 'sınır ertesi gün sıfırlanır');
+
+// geçiş reklamı
+save.resetSave(); t = new Date(2026, 10, 23, 10);
+const yukler = []; const say = () => { const y = {}; yukler.push(y); rek.gecisSay(y); rek.gecisSay(y); };
+assert(!rek.gecisGerek(1e9), 'ilk bölümlerde geçiş reklamı yok');
+save.getSave().levels[6] = { done: true, gems: [], bestMs: 1 }; for (let i = 1; i < 6; i++) save.getSave().levels[i] = { done: true, gems: [], bestMs: 1 };
+say(); say(); assert(!rek.gecisGerek(1e9), 'aynı yük iki kez sayılmaz, 2. bitişte yok');
+say(); assert(rek.gecisGerek(1e9), '3. bitişte geçiş reklamı');
+rek.gecisGosterildi(1e9);
+say(); say(); say(); assert(!rek.gecisGerek(1e9 + 30000) && rek.gecisGerek(1e9 + 91000), 'en az 90 sn ara');
+save.getSave().satin.kalici.push('reklamsiz');
+assert(!rek.gecisGerek(9e9) && rek.reklamsizMi(), 'reklamsız alınmışsa hiç');
+assert(await rek.odulluIste('elmas') === true && rek.hak('elmas') === 2, 'reklamsız sahibi reklam izlemeden ödül alır (sınır içinde)');
+
+// devam fiyatı
+assert(dev.devamFiyat(0) === 10 && dev.devamFiyat(1) === 20 && dev.devamFiyat(2) === 40 && dev.devamFiyat(7) === 40, 'devam fiyatı 10/20/40');
+save.resetSave();
+assert(dev.devamSecenekleri({ sayi: 0, reklam: false }).reklam && !dev.devamSecenekleri({ sayi: 1, reklam: true }).reklam, 'reklam bölüm denemesi başına 1 kez');
+
+// satın alma
+save.resetSave();
+const r1 = sat.odulVer('elmas_80', 'tok-1');
+assert(r1.ok && save.getSave().gems === 80, 'elmas_80 ödülü');
+assert(sat.odulVer('elmas_80', 'tok-1').neden === 'tekrar' && save.getSave().gems === 80, 'aynı token iki kez ödül vermez');
+assert(sat.odulVer('elmas_80', 'tok-2').ok && save.getSave().gems === 160, 'yeni token yeniden satın alınabilir (tüketilebilir)');
+const b1 = sat.odulVer('baslangic_paketi', 'tok-3');
+assert(b1.ok && save.getSave().gems === 310 && save.getSave().coins === 3000 && save.getSave().skins.includes('robot'), 'başlangıç paketi: 150 elmas + 3000 altın + nadir karakter');
+assert(sat.odulVer('baslangic_paketi', 'tok-4').neden === 'sahip' && save.getSave().gems === 310, 'kalıcı ürün ikinci kez verilmez');
+sat.odulVer('karakter_paketi', 'tok-5');
+assert(save.getSave().skins.includes('ejderha') && save.getSave().skins.includes('sovalye'), 'karakter_paketi efsaneleri açar');
+save.resetSave();
+assert(sat.geriYukleIsle(['reklamsiz', 'karakter_paketi', 'elmas_80']) === 2 && rek.reklamsizMi() && sat.geriYukleIsle(['reklamsiz']) === 0, 'geri yükleme kalıcıları işler, tekrarlamaz');
+assert(sat.baslangicPenceresiGerek('2026-11-23', '2026-11-22') && !sat.baslangicPenceresiGerek('2026-11-26', '2026-11-25'), 'başlangıç penceresi yalnızca ilk 2 gün');
+
+// karakterler
+assert(mag.SKINLER.length === 13 && mag.SKINLER.filter((k) => k.nadirlik === 'efsane').length === 2, '13 karakter, 2 efsane');
+save.resetSave(); save.getSave().keys = 40; for (let i = 0; i < 40; i++) sand.sandikAc(() => 0.99);
+assert(!save.getSave().skins.includes('ejderha') && !Object.keys(save.getSave().skinShards).includes('ejderha'), 'efsane karakter sandıktan düşmez');
+const teklif = mag.gununTeklifi(); const tk = mag.skinBul(teklif);
+assert(!teklif || mag.fiyatOf(tk).coins === Math.round((tk.fiyat.coins || 0) * 0.7) || mag.fiyatOf(tk).gems === Math.round((tk.fiyat.gems || 0) * 0.7), 'günün teklifi %30 indirim');
+
+// çark ek hak
+save.resetSave(); t = new Date(2026, 10, 23, 10);
+gun.carkCevir(() => 0.5); assert(!gun.carkHazir(), 'çark kullanıldı');
+gun.carkEkHakVer(); assert(gun.carkHazir() && gun.carkCevir(() => 0.5) && !gun.carkHazir(), 'reklamla ek çark hakkı bir kez');
+
+// profil + sunucu kuyruğu
+assert(pro.adDogrula('ab').ok === false && pro.adDogrula('Ayşe_01').ok && !pro.adDogrula('a b c').ok && !pro.adDogrula('x'.repeat(17)).ok, 'takma ad doğrulama');
+assert(/^Oyuncu\d{4}$/.test(pro.rastgeleAd()), 'Oyuncu#### adı');
+save.resetSave(); sun.kuyrugaAl(3, 2, 15000); sun.kuyrugaAl(4, 1, 20000);
+assert(save.getSave().sunucu.kuyruk.length === 2 && sun.cihazId() === sun.cihazId() && sun.cihazId().length > 8, 'bölüm raporları çevrimdışı kuyruğa girer, cihazId sabit');
+assert(sun.motivasyonMetni({ sira: 5, gecilen: 3 }).includes('3 kişiyi geçtin') && sun.motivasyonMetni(null) === '', 'sıralama motivasyon satırı');
 console.log(process.exitCode ? 'BAŞARISIZ' : 'TÜMÜ GEÇTİ');
