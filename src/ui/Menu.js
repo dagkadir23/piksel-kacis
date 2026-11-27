@@ -5,6 +5,7 @@ import { alinabilir } from '../meta/gorevler.js';
 import { takvimDurum, carkHazir } from '../meta/gunluk.js';
 import { alinabilirSayisi } from '../meta/basarim.js';
 import { baslangicPenceresiGerek } from '../meta/satin.js';
+import { magazaVar } from '../platform/yerel.js';
 import { gunAnahtari, dunAnahtari } from '../meta/ortak.js';
 import { arkadasOzet, bekleyenleriGonder, olaylariGordu } from '../platform/sunucu.js';
 import { rakipleBaslat } from './Yaris.js';
@@ -21,7 +22,7 @@ export class Menu extends Phaser.Scene {
     this.sahne(W);
     this.arayuz(W);
     this.arkadasBildirim(W);
-    if (getSave().stats.levelsDone >= 1 && baslangicPenceresiGerek(gunAnahtari(), dunAnahtari())) this.time.delayedCall(600, () => this.scene.launch('Teklif'));
+    if (magazaVar() && getSave().stats.levelsDone >= 1 && baslangicPenceresiGerek(gunAnahtari(), dunAnahtari())) this.time.delayedCall(600, () => this.scene.launch('Teklif'));
   }
 
   // ---- hareketli arka plan ----
@@ -121,8 +122,8 @@ export class Menu extends Phaser.Scene {
   arayuz(W) {
     // başlık
     const ty = 40;
-    yazi(this, W / 2 + 2, ty + 3, 'PİKSEL KAÇIŞ', 32, C.edge, { bold: true });
-    const baslik = yazi(this, W / 2, ty, 'PİKSEL KAÇIŞ', 32, C.text, { bold: true });
+    yazi(this, W / 2 + 2, ty + 3, 'ZIPZIP MACERA', 32, C.edge, { bold: true });
+    const baslik = yazi(this, W / 2, ty, 'ZIPZIP MACERA', 32, C.text, { bold: true });
     this.tweens.add({ targets: baslik, y: ty - 2, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     sayaclar(this, W - 6, 6, { anahtar: true });
 

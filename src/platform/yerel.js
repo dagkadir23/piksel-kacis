@@ -1,6 +1,8 @@
 // Yerel köprü (docs/YEREL-KOPRU.md §1): reklam, mağaza ürünleri, satın alma.
-// Expo kabuğu varsa WebView postMessage ile konuşur; yoksa SAHTE moddur (tarayıcı/Capacitor):
-// ödüllü reklam = oyun içi "TEST REKLAMI" katmanı, satın alma = oyun içi onay penceresi.
+// Expo kabuğu varsa WebView postMessage ile konuşur; yoksa (tarayıcı/Capacitor):
+//  - ödüllü reklam = oyun içi 3 sn'lik "TEST REKLAMI" katmanı (her zaman),
+//  - satın alma YALNIZCA Expo kabuğunda gerçektir. Kabuk yokken sahte satın alma (bedava ödül!) sadece
+//    geliştirmede (import.meta.env.DEV) ya da VITE_SAHTE_MAGAZA=1 iken açılır; üretimde mağaza pasiftir.
 // Phaser'a bağımlı değildir (Node testlerinde de yüklenir); sahte arayüzü ui/Katman.js bağlar (sahteKur).
 
 const HATA_METNI = {
@@ -48,6 +50,11 @@ function iste(msg, ms) {
   });
 }
 
+// ---- sahte mağaza kapısı ----
+const SAHTE_MAGAZA = (() => { try { const e = import.meta.env; return !!(e && (e.DEV || e.VITE_SAHTE_MAGAZA === '1')); } catch { return false; } })();
+// Mağaza kullanılabilir mi? Gerçek (Expo kabuğu) ya da yalnızca geliştirmede sahte.
+export const magazaVar = () => kabukVar() || SAHTE_MAGAZA;
+
 // ---- sahte mod ----
 let sahteSurucu = null; // (istek) => Promise<any>; ui/Katman.js bağlar
 export const sahteKur = (fn) => { sahteSurucu = fn; };
@@ -76,12 +83,13 @@ export function reklamGecis() {
 // [{ sku, fiyat:'₺29,99', baslik }]
 export function urunler(skular) {
   if (kabukVar()) return iste({ t: 'urunler', skular }, 10000).then((l) => (Array.isArray(l) ? l.map((u) => ({ ...u, fiyat: fiyatGoster(u.fiyat) })) : []));
+  if (!SAHTE_MAGAZA) return Promise.resolve([]);
   return Promise.resolve(skular.filter((s) => SAHTE_FIYAT[s]).map((sku) => ({ sku, fiyat: fiyatGoster(SAHTE_FIYAT[sku][0]), baslik: SAHTE_FIYAT[sku][1] })));
 }
 // Çözülür: { sku, token }. İptal → Error('iptal').
 export function satinAl(sku) {
   if (kabukVar()) return iste({ t: 'satinal', sku }, 180000);
-  if (!sahteSurucu) return Promise.reject(hata('yok'));
+  if (!SAHTE_MAGAZA || !sahteSurucu) return Promise.reject(hata('yok'));
   const b = SAHTE_FIYAT[sku];
   return sahteSurucu({ tur: 'satin', sku, baslik: b?.[1] || sku, fiyat: fiyatGoster(b?.[0]) || '' }).then((ok) => {
     if (!ok) throw hata('iptal');
@@ -92,7 +100,7 @@ export function satinAl(sku) {
 // Çözülür: { skular:[...] } — sahip olunan kalıcı ürünler.
 export function geriYukle() {
   if (kabukVar()) return iste({ t: 'geriYukle' }, 30000).then((s) => ({ skular: Array.isArray(s?.skular) ? s.skular : [] }));
-  return Promise.resolve({ skular: sahteSahip() });
+  return Promise.resolve({ skular: SAHTE_MAGAZA ? sahteSahip() : [] });
 }
 // Paylaş (docs/ARKADAS-HAYALET.md): kabuk → navigator.share → panoya kopyala. Çözülür: 'paylasildi' | 'kopyalandi'.
 export async function paylas(metin) {

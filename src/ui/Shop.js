@@ -8,7 +8,7 @@ import { URUNLER, SKULAR, urunBul, sahipKalici, urunAl, geriYukleAkis, odulMetni
 import { hak, odulluIste, OZEL_LIMIT, GUNLUK_LIMIT, ELMAS_ODUL, reklamsizMi } from '../meta/reklam.js';
 import { ekle } from '../meta/ekonomi.js';
 import { carkEkHakVer } from '../meta/gunluk.js';
-import { urunler } from '../platform/yerel.js';
+import { urunler, magazaVar } from '../platform/yerel.js';
 
 let fiyatlar = null; // { sku: '₺29,99' } — köprüden bir kez alınır
 const SEKMELER = [['karakter', 'Karakterler'], ['paket', 'Paketler'], ['ucretsiz', 'Ücretsiz']];
@@ -116,7 +116,9 @@ export class Shop extends Phaser.Scene {
   paketler() {
     const W = this.W, c = this.kutu, pad = 10, rw = W - pad * 2;
     let y = 4;
-    const fiyatMetni = (sku) => fiyatlar?.[sku] || '…';
+    const magaza = magazaVar();
+    const fiyatMetni = (sku) => (magaza ? fiyatlar?.[sku] || '…' : 'Uygulamada');
+    if (!magaza) { c.add(yazi(this, W / 2, y + 8, 'Satın alma, Zıpzıp Macera mağaza (Play) sürümünde açılır.', 12, C.red)); y += 22; }
     // başlangıç paketi vitrini
     if (!sahipKalici('baslangic_paketi')) {
       const u = urunBul('baslangic_paketi');
@@ -125,7 +127,7 @@ export class Shop extends Phaser.Scene {
       c.add(ikon(this, 'icon-gift', pad + 28, y + 29, 30));
       c.add(yazi(this, pad + 54, y + 16, u.ad, 16, C.text, { ox: 0, bold: true }));
       c.add(yazi(this, pad + 54, y + 38, u.aciklama, 12, C.text, { ox: 0 }));
-      c.add(dugme(this, pad + rw - 56, y + 29, 98, 30, fiyatMetni(u.sku), () => this.al(u.sku), { size: 13 }));
+      { const bb = dugme(this, pad + rw - 56, y + 29, 98, 30, fiyatMetni(u.sku), () => this.al(u.sku), { size: 13 }); if (!magaza) bb.setEnabled(false); c.add(bb); }
       y += 66;
     }
     // günün teklifi
@@ -149,11 +151,11 @@ export class Shop extends Phaser.Scene {
       c.add(yazi(this, pad + 48, y + 30, u.aciklama, 12, C.soft, { ox: 0 }));
       const bende = u.tur === 'kalici' && sahipKalici(u.sku);
       const b = dugme(this, pad + rw - 56, y + 21, 98, 28, bende ? 'Sahipsin' : fiyatMetni(u.sku), () => this.al(u.sku), { size: 13 });
-      if (bende) b.setEnabled(false);
+      if (bende || !magaza) b.setEnabled(false);
       c.add(b);
       y += 48;
     }
-    c.add(dugme(this, W / 2, y + 20, 240, 28, 'Satın alımları geri yükle', () => this.geriYukle(), { ...notr, size: 12 }));
+    { const gb = dugme(this, W / 2, y + 20, 240, 28, 'Satın alımları geri yükle', () => this.geriYukle(), { ...notr, size: 12 }); if (!magaza) gb.setEnabled(false); c.add(gb); }
     return y + 40;
   }
   async al(sku) {

@@ -216,4 +216,17 @@ assert(hay.rakipOdulu(3, 42, -2300) === 25, 'rakibi ilk geçince 25 altın');
 assert(hay.rakipOdulu(3, 42, -4000) === 0, 'aynı bölüm × arkadaş için ikinci kez ödül yok');
 assert(hay.rakipOdulu(4, 42, -100) === 25 && hay.rakipOdulu(3, 43, -100) === 25, 'başka bölüm / başka arkadaş için ayrı ödül');
 assert(hay.rakipOdulu(5, 42, 1100) === 0 && hay.rakipOdulu(5, 'ben', -1000) === 0, 'yetişemeyince ya da kendi hayaletinde ödül yok');
+// sahte mağaza güvenliği: kabuk yok + DEV/VITE_SAHTE_MAGAZA yok → satın alma pasif (bedava ödül yok)
+{
+  const y = await import('../platform/yerel.js');
+  y.sahteKur(() => Promise.resolve(true)); // sahte arayüz "onaylasa" bile
+  assert(!y.kabukVar() && !y.magazaVar(), 'kabuksuz üretimde mağaza kapalı');
+  let kod = null; try { await y.satinAl('elmas_80'); } catch (e) { kod = e.kod; }
+  assert(kod === 'yok', 'kabuksuz üretimde satın alma reddedilir (yok)');
+  assert((await y.urunler(['elmas_80'])).length === 0 && (await y.geriYukle()).skular.length === 0, 'kabuksuz üretimde ürün listesi/geri yükleme boş');
+  const sa = await import('./satin.js');
+  const r = await sa.urunAl('elmas_80');
+  assert(!r.ok && !r.iptal, 'urunAl kabuksuzken ödül vermez');
+  assert((await y.reklamOdullu()).odul === true, 'ödüllü reklam sahte test arayüzüyle çalışmaya devam eder');
+}
 console.log(process.exitCode ? 'BAŞARISIZ' : 'TÜMÜ GEÇTİ');
