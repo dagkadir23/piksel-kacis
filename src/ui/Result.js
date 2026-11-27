@@ -7,6 +7,7 @@ import { adSorulmali } from '../meta/profil.js';
 import { motivasyonMetni } from '../platform/sunucu.js';
 import { ilerlemeler, metin } from '../meta/gorevler.js';
 import { getSave } from '../meta/save.js';
+import { rakipOdulu, farkMetni, sureVirgul, yerelHayalet } from '../meta/hayalet.js';
 import { UNLOCKS } from '../config.js';
 
 const NEDEN = { dead: 'Canın bitti', caught: 'Canavar seni yakaladı', fell: 'Boşluğa düştün' };
@@ -31,7 +32,7 @@ export class Result extends Phaser.Scene {
     yazi(this, W / 2, 114, NEDEN[p.reason] || 'Tekrar dene', 14, C.text, { bold: true });
     if (p.coins) { ikon(this, 'icon-coin', W / 2 - 52, 146, 18); yazi(this, W / 2 - 38, 146, `${sayi(p.coins)} altın toplamıştın`, 12, C.soft, { ox: 0 }); }
     yazi(this, W / 2, 178, 'Bir dahaki sefere olacak!', 12, C.soft);
-    const tekrar = dugme(this, W / 2 + 62, 246, 120, 36, 'Tekrar Dene', () => sahneGit(this, 'Game', { levelId: p.levelId }), { size: 13 });
+    const tekrar = dugme(this, W / 2 + 62, 246, 120, 36, 'Tekrar Dene', () => sahneGit(this, 'Game', { levelId: p.levelId, rakip: p.rakipVeri || undefined }), { size: 13 });
     dugme(this, W / 2 - 62, 246, 100, 36, 'Menü', () => sahneGit(this, 'Menu'), { ...notr, size: 13 });
     this.tweens.add({ targets: tekrar, scale: 1.04, duration: 700, yoyo: true, repeat: -1 });
   }
@@ -83,12 +84,13 @@ export class Result extends Phaser.Scene {
       yazi(this, sagX + 30, ky + 12, txt, 11, C.text, { ox: 0, bold: true });
       ky += 29;
     };
+    const yaris = this.yarisSonucu(p, kart, () => ky, (v) => { ky = v; }, sagX, kolW);
     if (o.anahtar) kart('icon-key', 'Anahtar kazandın!', C.panel);
     else kart('icon-key', `Sandık anahtarına ${getSave().chest ? 3 - getSave().chest.progress : 3} bölüm`, C.panel);
     const yeniOz = UNLOCKS.filter((u) => u.level === p.levelId + 1 && !sv.levels[p.levelId + 1]?.done);
-    if (yeniOz.length) kart('icon-star', `Yeni: ${yeniOz[0].ad}!`, 0xE9F5C4);
+    if (yeniOz.length && !yaris) kart('icon-star', `Yeni: ${yeniOz[0].ad}!`, 0xE9F5C4);
     // görevler
-    const ilr = ilerlemeler().filter((x) => x.to !== undefined).slice(0, 3);
+    const ilr = yaris ? [] : ilerlemeler().filter((x) => x.to !== undefined).slice(0, 3); // yarış satırları yer açsın diye görev satırları gizlenir
     ilr.forEach((x) => {
       const bitti = x.to >= x.q.target;
       yazi(this, sagX + 2, ky + 6, `${bitti ? 'Görev tamam: ' : 'Görev: '}${metin(x.q)}  ${x.to}/${x.q.target}`, 10, bitti ? C.greenD : C.soft, { ox: 0, wrap: kolW });
@@ -99,12 +101,49 @@ export class Result extends Phaser.Scene {
     const sonraki = p.levelId < BOLUM_SAYISI;
     const by = 244;
     dugme(this, solX + 52, by, 96, 36, 'Menü', () => sahneGit(this, 'Menu'), { ...notr, size: 13 });
-    dugme(this, W / 2, by, 100, 36, 'Tekrar', () => sahneGit(this, 'Game', { levelId: p.levelId }), { ...notr, size: 13 });
+    dugme(this, W / 2, by, 100, 36, 'Tekrar', () => sahneGit(this, 'Game', { levelId: p.levelId, rakip: this.tekrarRakip(p) }), { ...notr, size: 13 });
     const sb = sonraki
       ? dugme(this, W - 14 - 82, by, 164, 36, 'Sonraki Bölüm', () => sahneGit(this, 'Game', { levelId: p.levelId + 1 }), { size: 14 })
       : dugme(this, W - 14 - 82, by, 164, 36, 'Bölümler', () => sahneGit(this, 'LevelSelect'), { size: 14 });
     this.ekler(W, p, o, solX, sagX, kolW);
     this.tweens.add({ targets: sb, scale: 1.04, duration: 700, yoyo: true, repeat: -1 });
+  }
+
+  // Yarıştan dönen sonuç: "X'i 2,3 sn farkla geçtin" / "X'e 1,1 sn yetişemedin". Geçince ilk kez ise rövanş ödülü + reklamla 2 katı.
+  tekrarRakip(p) {
+    if (!p.yaris) return undefined;
+    if (p.yaris.kimlik === 'ben') { // kendi hayaletin yeni rekorla güncellenmiş olabilir
+      const h = yerelHayalet(p.levelId);
+      return h ? { kimlik: 'ben', ad: 'Rekorun', karakter: p.yaris.karakter, sureMs: h.ms, veri: h.v } : undefined;
+    }
+    return p.rakipVeri || undefined;
+  }
+  yarisSonucu(p, kart, getKy, setKy, sagX, kolW) {
+    const y = p.yaris;
+    if (!y) return false;
+    const fark = (p.timeMs || 0) - y.sureMs; // negatif = geçtim
+    const ad = y.kimlik === 'ben' ? 'rekorunu' : `${y.ad}'i`;
+    if (fark < 0) kart('icon-trophy', y.kimlik === 'ben' ? `Rekorunu ${sureVirgul(fark)} geçtin` : `${y.ad}'i ${sureVirgul(fark)} farkla geçtin`, 0xE9F5C4);
+    else kart('icon-trophy', y.kimlik === 'ben' ? `Rekorun ${sureVirgul(fark)} uzağında` : `${y.ad}'e ${sureVirgul(fark)} yetişemedin`, C.panel);
+    // rövanş ödülü: bölüm × arkadaş başına bir kez (sonuç ekranı yeniden kurulsa da aynı değer)
+    if (p._rakipOdul === undefined) { p._rakipOdul = rakipOdulu(p.levelId, y.kimlik, fark); if (p._rakipOdul) ekle('coins', p._rakipOdul); }
+    const odul = p._rakipOdul;
+    if (odul > 0) {
+      const ky = getKy();
+      panel(this, sagX, ky, kolW, 24, { fill: 0xFFF3C4, edge: C.edge, r: 5, golge: 2 });
+      ikon(this, 'icon-coin', sagX + 14, ky + 12, 15);
+      yazi(this, sagX + 26, ky + 12, `Rövanş ödülü +${odul}`, 11, C.text, { ox: 0, bold: true });
+      const iki = dugme(this, sagX + kolW - 40, ky + 12, 74, 20, p._ikiKatAlindi ? 'x2 alındı' : 'x2 reklam', async () => {
+        if (this.mesgulRovans || p._ikiKatAlindi) return; this.mesgulRovans = true; iki.setEnabled(false);
+        if (await odulluIste('rovans')) { ekle('coins', odul); p._ikiKatAlindi = true; iki.setLabel('x2 alındı'); ucus(this, sagX + kolW - 40, ky, `+${odul} altın`, C.goldD, 14); }
+        else if (this.scene.isActive() && hak('rovans') > 0) iki.setEnabled(true);
+        this.mesgulRovans = false;
+      }, { size: 12, fill: C.blue, edge: C.blueD, text: C.white });
+      if (p._ikiKatAlindi) iki.setEnabled(false);
+      else if (hak('rovans') <= 0) iki.setVisible(false);
+      setKy(ky + 29);
+    }
+    return true;
   }
 
   // Altını 2 katına çıkar (ödüllü reklam), sıralama satırı, takma ad isteme

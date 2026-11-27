@@ -22,7 +22,8 @@ const varsayilan = () => ({
   reklam: { gun: '', odullu: 0, elmas: 0, cark: 0, anahtar: 0, gecisSayac: 0, sonGecis: 0 }, // gün bazlı sayaçlar
   satin: { tokenlar: [], kalici: [] },   // işlenmiş satın alma token'ları, sahip olunan kalıcı SKU'lar
   teklif: { ilkGun: '', baslangicGosterildi: false },
-  sunucu: { kuyruk: [], siralama: {}, son: null }, // çevrimdışı bölüm raporları, sıralama önbelleği
+  sunucu: { kuyruk: [], siralama: {}, son: null, arkadas: null }, // çevrimdışı bölüm raporları, sıralama ve arkadaş listesi önbelleği
+  arkadas: { odul: {}, gorulen: 0 }, // rakip ödülü verilen 'bolum:oyuncuId' anahtarları; görülen en son olay zamanı
 });
 
 function birlestir(taban, kayit) {

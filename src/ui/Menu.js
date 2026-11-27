@@ -6,6 +6,8 @@ import { takvimDurum, carkHazir } from '../meta/gunluk.js';
 import { alinabilirSayisi } from '../meta/basarim.js';
 import { baslangicPenceresiGerek } from '../meta/satin.js';
 import { gunAnahtari, dunAnahtari } from '../meta/ortak.js';
+import { arkadasOzet, bekleyenleriGonder, olaylariGordu } from '../platform/sunucu.js';
+import { rakipleBaslat } from './Yaris.js';
 
 const GY = 238; // zemin üst çizgisi
 
@@ -18,6 +20,7 @@ export class Menu extends Phaser.Scene {
     if (!this.scene.isActive('Toast')) this.scene.launch('Toast');
     this.sahne(W);
     this.arayuz(W);
+    this.arkadasBildirim(W);
     if (getSave().stats.levelsDone >= 1 && baslangicPenceresiGerek(gunAnahtari(), dunAnahtari())) this.time.delayedCall(600, () => this.scene.launch('Teklif'));
   }
 
@@ -142,7 +145,7 @@ export class Menu extends Phaser.Scene {
       ['Sandık', 'icon-chest', 'Chest', () => getSave().keys > 0],
       ['Profil', 'icon-user', 'Profile', null],
       ['Sıralama', 'icon-board', 'Leaderboard', null],
-      ['Ayarlar', 'icon-gear', 'Settings', null],
+      ['Arkadaşlar', 'icon-user', 'Arkadaslar', () => !!this.ozet && (this.ozet.gelen > 0 || !!this.ozet.olay)],
     ];
     this.dugmeler = [];
     liste.forEach(([ad, ik, sahne, nk, veri], i) => {
@@ -150,8 +153,27 @@ export class Menu extends Phaser.Scene {
       const d = dugme(this, cx, cy, bw, bh, ad, () => this.scene.start(sahne, veri), { icon: ik, iconSize: 16, size: 12, fill: C.panel, edge: C.edge });
       this.dugmeler.push([d, nk]);
     });
-    const yenile = () => { for (const [d, nk] of this.dugmeler) d.nokta(nk ? nk() : false); };
-    yenile();
-    kayitDinle(this, yenile);
+    this.yenile = () => { for (const [d, nk] of this.dugmeler) d.nokta(nk ? nk() : false); };
+    this.yenile();
+    kayitDinle(this, this.yenile);
+    // ayarlar: sol üstte küçük simge düğmesi
+    dugme(this, 30, 18, 44, 26, '', () => this.scene.start('Settings'), { icon: 'icon-gear', iconSize: 16, fill: C.panel, edge: C.edge });
+  }
+
+  // Arkadaş bildirimleri: gelen istek / rekor-kirildi olayı → düğmede nokta + "Rövanş" şeridi. Çevrimdışıyken sessizce atlanır.
+  async arkadasBildirim(W) {
+    bekleyenleriGonder(); // bekleyen bölüm raporu / hayalet varsa gönder (sessiz)
+    const o = await arkadasOzet();
+    if (!this.scene.isActive() || !o) return;
+    this.ozet = o; this.yenile?.();
+    if (!o.olay) return;
+    const ev = o.olay, ad = ev.ad.length > 12 ? ev.ad.slice(0, 11) + '.' : ev.ad;
+    const pw = 392, px = W / 2 - pw / 2, py = 214;
+    panel(this, px, py, pw, 24, { r: 6, golge: 2 });
+    yazi(this, px + 10, py + 12, `${ad}: ${ev.bolum}. bölümde rekorunu kırdı`, 12, C.text, { ox: 0, bold: true });
+    dugme(this, px + pw - 40, py + 12, 70, 20, 'Rövanş', async () => {
+      if (this.rovansMesgul) return; this.rovansMesgul = true;
+      if (await rakipleBaslat(this, ev.bolum, { oyuncuId: ev.oyuncuId })) olaylariGordu(ev.zaman); else this.rovansMesgul = false;
+    }, { size: 12, fill: C.red, edge: C.redD, text: C.white });
   }
 }

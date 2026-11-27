@@ -25,7 +25,7 @@ export class Profile extends Phaser.Scene {
     const kod = sv.profil.arkadasKodu;
     if (kod) {
       yazi(this, lx + lw / 2, top + 194, `Arkadaş kodu: ${kod}`, 12, C.soft);
-      dugme(this, lx + lw / 2, top + 212, 110, 20, 'Paylaş', async () => { try { const r = await paylas(`Piksel Kaçış'ta beni ekle! Arkadaş kodum: ${kod}`); if (r === 'kopyalandi') toast('Kod panoya kopyalandı', 'icon-star'); } catch { toast('Paylaşılamadı', 'icon-star'); } }, { ...notr, size: 12 });
+      dugme(this, lx + lw / 2, top + 212, 110, 20, 'Paylaş', async () => { try { const r = await paylas(`Zıpzıp Macera'da arkadaşım ol! Kodum: ${kod}`); if (r === 'kopyalandi') toast('Kod panoya kopyalandı', 'icon-star'); } catch { toast('Paylaşılamadı', 'icon-star'); } }, { ...notr, size: 12 });
     } else yazi(this, lx + lw / 2, top + 200, 'Bir bölüm bitirince\nsıralamaya girersin.', 12, C.soft);
     // sağ: istatistikler
     const rx = lx + lw + 10, rw = W - rx - 10;
@@ -41,8 +41,10 @@ export class Profile extends Phaser.Scene {
       const t = yazi(this, rx + rw - 12, y, v, 14, C.text, { ox: 1, bold: true });
       if (i === 6) this.siraT = t;
     });
-    dugme(this, rx + rw / 4, top + 196, rw / 2 - 8, 30, 'Sıralama', () => this.scene.start('Leaderboard'), { icon: 'icon-board', iconSize: 16, size: 13 });
-    dugme(this, rx + rw * 3 / 4, top + 196, rw / 2 - 8, 30, 'Karakterler', () => this.scene.start('Shop'), { ...notr, icon: 'icon-shop', iconSize: 16, size: 13 });
+    const bw = (rw - 8 * 4) / 3;
+    dugme(this, rx + 8 + bw / 2, top + 196, bw, 30, 'Sıralama', () => this.scene.start('Leaderboard'), { size: 12 });
+    dugme(this, rx + 16 + bw * 1.5, top + 196, bw, 30, 'Arkadaşlar', () => this.scene.start('Arkadaslar'), { size: 12, fill: C.blue, edge: C.blueD, text: C.white });
+    dugme(this, rx + 24 + bw * 2.5, top + 196, bw, 30, 'Karakterler', () => this.scene.start('Shop'), { ...notr, size: 12 });
     this.siraYukle();
   }
   async siraYukle() {

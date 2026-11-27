@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { C, H, temel, yazi, panel, dugme, baslik, ikon, kaydir, engel, sure, BOLUM_SAYISI, bolumVar } from './ortak.js';
 import { getSave, isLevelUnlocked, enYuksekAcik } from '../meta/save.js';
 import { surukleme } from '../res.js';
+import { yerelHayalet } from '../meta/hayalet.js';
 
 const PER = 25, DUNYA = 6;
 let sonDunya = 0;
@@ -74,7 +75,7 @@ export class LevelSelect extends Phaser.Scene {
       z.on('pointerdown', (p) => { dx = p.y; });
       z.on('pointerup', (p) => {
         if (surukleme(this, p) > 12) return;
-        if (acik) this.scene.start('Game', { levelId: id });
+        if (acik) this.baslat(id);
         else if (var_) this.uyari('Önce önceki bölümü bitir');
         else this.uyari('Bu bölüm yakında geliyor');
       });
@@ -83,6 +84,12 @@ export class LevelSelect extends Phaser.Scene {
     const rows = Math.ceil(PER / cols);
     this.k.ayarla(8 + rows * (bh + gap) + 8);
     this.k.git(0);
+  }
+  // Hayalet yarışı seçeneği olabilecek bölümde (kendi rekor hayaleti ya da arkadaşlar) seçim penceresi, yoksa doğrudan oyun
+  baslat(id) {
+    const ark = getSave().sunucu.arkadas?.arkadaslar?.length > 0;
+    if (yerelHayalet(id) || (ark && getSave().profil.token)) this.scene.launch('Yaris', { levelId: id });
+    else this.scene.start('Game', { levelId: id });
   }
   uyari(m) {
     if (this.up) this.up.destroy();

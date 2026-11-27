@@ -169,4 +169,51 @@ assert(/^Oyuncu\d{4}$/.test(pro.rastgeleAd()), 'Oyuncu#### adı');
 save.resetSave(); sun.kuyrugaAl(3, 2, 15000); sun.kuyrugaAl(4, 1, 20000);
 assert(save.getSave().sunucu.kuyruk.length === 2 && sun.cihazId() === sun.cihazId() && sun.cihazId().length > 8, 'bölüm raporları çevrimdışı kuyruğa girer, cihazId sabit');
 assert(sun.motivasyonMetni({ sira: 5, gecilen: 3 }).includes('3 kişiyi geçtin') && sun.motivasyonMetni(null) === '', 'sıralama motivasyon satırı');
+
+// hayalet: kodlama/çözme gidiş-dönüş, başlık, boyut, yerel saklama, rakip ödülü
+const hay = await import('./hayalet.js');
+{
+  const k = new hay.Kayit();
+  const N = 5400; // 3 dakika @ 30 Hz
+  const gercek = [];
+  let x = 40, y = 200;
+  for (let i = 0; i < N; i++) {
+    x += i % 400 === 399 ? 900 : (i % 7) - 2 + (i % 50 < 25 ? 3 : -1); // ara sıra büyük sıçrama (yeniden doğuş)
+    y += (i % 11) - 5;
+    const kare = i % 5, yon = (i % 90) < 45 ? 1 : -1;
+    gercek.push([x, y, kare, yon]); k.ekle(x, y, kare, yon);
+  }
+  const b64 = k.kodla();
+  const ham = Buffer.from(b64, 'base64');
+  assert(ham.readUInt16LE(0) === N && k.n === N, 'hayalet başlığı: ilk 2 bayt örnek sayısı (uint16 LE)');
+  assert(ham.length <= 32 * 1024, `3 dk koşu ≤ 32 KB (${ham.length} bayt)`);
+  const h = hay.coz(b64);
+  let tamam = h && h.n === N;
+  for (let i = 0; tamam && i < N; i++) { const g = gercek[i]; if (h.x[i] !== g[0] || h.y[i] !== g[1] || h.kare[i] !== g[2] || h.yon[i] !== g[3]) { tamam = false; console.error('fark @', i); } }
+  assert(tamam, 'hayalet kodla → çöz gidiş-dönüş birebir (sıçramalar dahil)');
+  const sureMs = N * hay.ORNEK_MS;
+  assert(Math.abs(sureMs - N * 33.3) / (N * 33.3) < 0.10, 'sureMs ≈ örnek × 33,3 ms (±%10, sunucu kuralı)');
+  const o = hay.ornekAl(h, 10 * hay.ORNEK_MS + hay.ORNEK_MS / 2, {});
+  assert(Math.abs(o.x - (h.x[10] + h.x[11]) / 2) < 0.51, 'örnekler arası ara değer');
+  assert(hay.coz('###') === null && hay.coz(Buffer.from([5, 0, 1]).toString('base64')) === null, 'bozuk hayalet verisi null');
+  const dev = new hay.Kayit(); for (let i = 0; i < hay.MAX_ORNEK + 5; i++) dev.ekle(i % 100, 0, 0, 1);
+  assert(dev.kodla() === null, 'sınırı aşan kayıt saklanmaz');
+  assert(Math.ceil(hay.MAX_ORNEK * 5 + 2) < 65536, 'en kötü durum 64 KB altında');
+  // yerel saklama: yalnızca daha iyi süre
+  assert(hay.bitir(7, sureMs, k).kaydedildi && hay.yerelHayalet(7).ms === Math.round(sureMs), 'ilk hayalet yerelde saklanır');
+  assert(!hay.bitir(7, sureMs + 500, k).kaydedildi && hay.yerelHayalet(7).ms === Math.round(sureMs), 'daha yavaş koşu hayaleti ezmez');
+  assert(hay.bitir(7, sureMs - 500, k).kaydedildi && hay.sunucuKuyrugu().includes(7), 'daha hızlı koşu saklanır ve sunucu kuyruğuna girer');
+  for (let b = 20; b < 60; b++) hay.bitir(b, 9000, k);
+  assert(hay.yerelSayi() <= 30, `yerel hayalet sayısı sınırlı (${hay.yerelSayi()})`);
+  // canlı fark
+  const iz = new hay.FarkIzleyici(h);
+  const f1 = iz.fark(100 * hay.ORNEK_MS + 1500, h.x[100], h.y[100]);
+  assert(Math.abs(f1 - 1500) < 1, 'canlı fark: aynı yerde 1,5 sn geç = +1500 ms');
+  assert(hay.farkMetni(1800) === '+1,8 sn' && hay.farkMetni(-600) === '-0,6 sn', 'fark metni');
+}
+save.resetSave();
+assert(hay.rakipOdulu(3, 42, -2300) === 25, 'rakibi ilk geçince 25 altın');
+assert(hay.rakipOdulu(3, 42, -4000) === 0, 'aynı bölüm × arkadaş için ikinci kez ödül yok');
+assert(hay.rakipOdulu(4, 42, -100) === 25 && hay.rakipOdulu(3, 43, -100) === 25, 'başka bölüm / başka arkadaş için ayrı ödül');
+assert(hay.rakipOdulu(5, 42, 1100) === 0 && hay.rakipOdulu(5, 'ben', -1000) === 0, 'yetişemeyince ya da kendi hayaletinde ödül yok');
 console.log(process.exitCode ? 'BAŞARISIZ' : 'TÜMÜ GEÇTİ');

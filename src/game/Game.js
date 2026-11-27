@@ -13,6 +13,7 @@ import { GROUND_KEY, KT, groundTileAt } from './tiles.js';
 import { getLevel, levelIds, nextLevelId } from './levels.js';
 import { Player, BODY_H } from './Player.js';
 import { RES } from '../res.js';
+import { Kayit, ORNEK_MS, coz, ornekAl, FarkIzleyici, bitir as hayaletBitir } from '../meta/hayalet.js';
 
 const T = TILE;
 const DECO = { m: [30, 31], r: [32, 33], v: [34, 35], n: [36, 37] };
@@ -49,7 +50,8 @@ const FONT = '"Tiny5"';
 export class Game extends Phaser.Scene {
   constructor() { super('Game'); }
 
-  init(data) { const n = Number(data?.levelId); this.levelId = Number.isFinite(n) && n >= 0 ? n : 1; }
+  // data: { levelId, rakip? } — rakip: yarış hayaleti { kimlik ('ben' | oyuncuId), ad, karakter, sureMs, veri (base64) }
+  init(data) { const n = Number(data?.levelId); this.levelId = Number.isFinite(n) && n >= 0 ? n : 1; this.rakipVeri = data?.rakip || null; }
 
   create() {
     let lv = getLevel(this.levelId);
@@ -80,6 +82,7 @@ export class Game extends Phaser.Scene {
     this.buildEnemies();
     this.buildObjects();
     this.createPlayer();
+    this.kurHayalet();
     this.createColliders();
     this.setupCamera();
 
@@ -586,6 +589,7 @@ export class Game extends Phaser.Scene {
       return;
     }
     p.syncVisual(time, dt);
+    this.hayaletGuncelle();
     for (const fl of this.flashes) if (fl.visible && time > fl.until) fl.setVisible(false);
 
     const vx = p.b.velocity.x;
@@ -1003,12 +1007,50 @@ export class Game extends Phaser.Scene {
     if (this.player.b.x < c.x - 10) this.fail('caught');
   }
 
+  // ---------- Hayalet (kayıt + yarış) ----------
+  kurHayalet() {
+    this.kayit = new Kayit();
+    this.rakip = null;
+    const r = this.rakipVeri;
+    if (!r) return;
+    const h = coz(r.veri);
+    if (!h) return;
+    const f = playerFrames(this, r.karakter);
+    const spr = this.add.sprite(h.x[0], h.y[0], f.key, f.f[3]).setOrigin(0.5, 1).setAlpha(0.45).setDepth(19);
+    const etiket = this.add.text(h.x[0], h.y[0] - 26, r.ad || '', { fontFamily: '"Tiny5"', fontSize: '8px', color: '#434A5F', backgroundColor: 'rgba(255,239,227,0.7)', padding: { x: 2, y: 1 } })
+      .setOrigin(0.5, 1).setDepth(19).setAlpha(0.9);
+    this.rakip = { ...r, h, f, spr, etiket, izle: new FarkIzleyici(h), o: {} };
+    this.fark = 0; this.farkIlk = true;
+  }
+  hayaletGuncelle() {
+    const p = this.player;
+    if (!this.respawning) {
+      // Her ORNEK_MS'de bir örnek (= 2 fizik adımı): sayı timeMs'den türer, böylece başlık (n) ile süre tutarlı kalır
+      const hedef = Math.floor(this.timeMs / ORNEK_MS);
+      if (this.kayit.n < hedef) {
+        const idx = Math.max(0, this.pfIndex(p.sprite.frame.name));
+        while (this.kayit.n < hedef && !this.kayit.tasti) this.kayit.ekle(p.cx, p.bottom, idx, p.facing);
+      }
+    }
+    const r = this.rakip;
+    if (!r) return;
+    const o = ornekAl(r.h, this.timeMs, r.o);
+    r.spr.setPosition(Math.round(o.x), Math.round(o.y)).setFlipX(o.yon < 0).setFrame(r.f.f[Math.min(4, o.kare)] ?? r.f.f[3]);
+    r.etiket.setPosition(Math.round(o.x), Math.round(o.y) - 24);
+    const f = r.izle.fark(this.timeMs, p.cx, p.bottom);
+    this.fark = this.farkIlk ? f : this.fark + (f - this.fark) * 0.12;
+    this.farkIlk = false;
+  }
+  // Oyuncu dokusundaki kare adı → 0..4 dizin (kenney yedeğinde f dizisinin sırası)
+  pfIndex(ad) { const i = this.player.pf.f.indexOf(ad); return i < 0 ? 3 : i; }
+
   // ---------- Bitiş ----------
   basePayload() {
     return {
       levelId: this.levelId, coins: this.coins, coinsTotal: this.coinsTotal,
       gems: [...this.gems].sort((a, b) => a - b), gemsTotal: this.gemsTotal, kills: this.kills,
       timeMs: Math.round(this.timeMs), deaths: this.deaths, damageTaken: this.damageTaken,
+      rakipVeri: this.rakipVeri || undefined, // Tekrar'da aynı hayaletle yarış sürsün
     };
   }
 
@@ -1016,6 +1058,9 @@ export class Game extends Phaser.Scene {
     if (this.finished) return;
     this.finished = true;
     const payload = this.basePayload();
+    // Hayalet: önce yerelde sakla (kişisel en iyiyse); sunucuya bölüm raporundan SONRA gider (sunucu.js kuyruğu)
+    try { hayaletBitir(this.levelId, payload.timeMs, this.kayit); } catch (e) { console.warn('hayalet kaydedilemedi', e); }
+    if (this.rakip) { payload.yaris = { kimlik: this.rakip.kimlik, ad: this.rakip.ad, sureMs: this.rakip.sureMs, karakter: this.rakip.karakter } }
     bus.emit('level:complete', payload);
     sfx('win');
     buzz(false);

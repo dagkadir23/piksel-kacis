@@ -5,6 +5,7 @@ import { ctl, resetCtl } from './input.js';
 import { unlockAudio, sfx } from './sfx.js';
 import { TEX } from './assets.js';
 import { RES, fitUiCamera, mantiksal } from '../res.js';
+import { farkMetni } from '../meta/hayalet.js';
 
 const FONT = '"Tiny5"';
 const DARK = 0x434a5f, DARK_S = '#434A5F', RED_S = '#DC3439';
@@ -67,6 +68,8 @@ export class Hud extends Phaser.Scene {
     else pg.fillStyle(DARK, 1).fillRect(W - 21, 7, 3, 10).fillRect(W - 14, 7, 3, 10);
     this.add.zone(W - 22, 14, 48, 34).setInteractive().on('pointerdown', () => { unlockAudio(); this.openPause(); });
 
+    // Hayalet yarışı: canlı süre farkı (sağ üst, süre sayacının altı)
+    this.farkText = this.add.text(W - 8, 31, '', TXT(12, DARK_S, true)).setOrigin(1, 0.5).setVisible(false);
     // Kovalama mesafesi
     this.chaseBar = this.add.graphics().setVisible(false);
     this.chaseText = this.add.text(W / 2, 32, '', TXT(10, DARK_S, true)).setOrigin(0.5, 0.5).setVisible(false);
@@ -305,6 +308,12 @@ export class Hud extends Phaser.Scene {
       if (rem < 10000) tCol = RED_S;
     } else tStr = fmt(g.timeMs);
     if (L.t !== tStr || L.tc !== tCol) { L.t = tStr; L.tc = tCol; this.timeText.setText(tStr).setColor(tCol); }
+
+    // Hayalet farkı: + = hayaletin gerisinde (kırmızı), - = önünde (yeşil)
+    if (g.rakip) {
+      const m = `${g.rakip.ad}  ${farkMetni(g.fark || 0)}`;
+      if (L.fk !== m) { L.fk = m; this.farkText.setText(m).setColor((g.fark || 0) > 0 ? RED_S : '#4E8A12').setVisible(true); }
+    }
 
     // Kovalayan canavar mesafesi
     if (g.chaser) {

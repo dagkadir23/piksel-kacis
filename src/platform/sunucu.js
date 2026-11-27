@@ -4,6 +4,7 @@
 import { getSave, writeSave } from '../meta/save.js';
 import { adDogrula, rastgeleAd } from '../meta/profil.js';
 import { getSkin } from '../meta/save.js';
+import { sunucuKuyrugu, yerelHayalet, kuyrukCikar, coz } from '../meta/hayalet.js';
 
 const TABAN = (import.meta.env?.VITE_API_URL || 'https://piksel.ziatstudio.com/api').replace(/\/+$/, '');
 const ZAMAN_ASIMI = 8000;
@@ -18,6 +19,11 @@ const HATA_METNI = {
   'cok-istek': 'Çok hızlı denedin, biraz bekleyip tekrar dene.',
   yetkisiz: 'Oturum yenilenemedi, tekrar dene.',
   bulunamadi: 'Kayıt bulunamadı.',
+  'kod-gecersiz': 'Kod 6 karakter olmalı (harf ve 2-9 rakamları).',
+  'kendi-kodun': 'Bu senin kendi kodun.',
+  'arkadas-siniri': 'Arkadaş sınırına ulaşıldı (en fazla 100).',
+  'istek-siniri': 'Bekleyen istek sınırına ulaşıldı. Biraz sonra tekrar dene.',
+  yasak: 'Bu hayalete erişimin yok.',
   ag: 'Sunucuya ulaşılamadı. İnternetini kontrol et.',
   zaman: 'Sunucu yanıt vermedi, tekrar dene.',
   bilinmiyor: 'Beklenmeyen bir hata oldu.',
@@ -137,6 +143,7 @@ export function kuyrukBosalt() {
           break; // ağ / çok-istek: sonra tekrar
         }
       }
+      if (!kuyruk().length) await hayaletKuyrukBosalt(); // hayalet, bölüm raporundan SONRA gider
     } catch { /* sessiz */ }
     return son;
   })().finally(() => { bosaltiyor = null; });
@@ -162,16 +169,105 @@ export const motivasyonMetni = (r) => {
 
 // ---- sıralama ----
 // tur: 'ilerleme' | 'yildiz'. Çözülür: { liste, ben, onbellek:boolean, zaman }. Hiç veri yoksa reddedilir.
-export async function siralama(tur = 'ilerleme', limit = 50) {
+export async function siralama(tur = 'ilerleme', limit = 50, kapsam = '') {
   const sv = getSave();
+  const ok = kapsam ? `${tur}:${kapsam}` : tur; // önbellek anahtarı
   try {
-    const r = await api(`/siralama?tur=${tur}&limit=${limit}`);
+    const r = kapsam ? await yetkili(`/siralama?tur=${tur}&limit=${limit}&kapsam=${kapsam}`) : await api(`/siralama?tur=${tur}&limit=${limit}`);
     const kayitli = { liste: r.liste || [], ben: r.ben || null, zaman: Date.now() };
-    sv.sunucu.siralama[tur] = kayitli; writeSave();
+    sv.sunucu.siralama[ok] = kayitli; writeSave();
     return { ...kayitli, onbellek: false };
   } catch (e) {
-    const o = sv.sunucu.siralama[tur];
+    const o = sv.sunucu.siralama[ok];
     if (o) return { ...o, onbellek: true };
     throw e;
   }
+}
+
+// ---- arkadaşlar (docs/ARKADAS-HAYALET.md §1) ----
+// Çözülür: { arkadaslar, gelen, giden, olaylar, onbellek, zaman }. Ağ yoksa son başarılı yanıt (onbellek:true); hiç yoksa reddedilir.
+export async function arkadasListe() {
+  const sv = getSave();
+  try {
+    const r = await yetkili('/arkadas');
+    const k = { arkadaslar: r.arkadaslar || [], gelen: r.gelen || [], giden: r.giden || [], olaylar: r.olaylar || [], zaman: Date.now() };
+    sv.sunucu.arkadas = k; writeSave();
+    return { ...k, onbellek: false };
+  } catch (e) {
+    if (sv.sunucu.arkadas) return { ...sv.sunucu.arkadas, onbellek: true };
+    throw e;
+  }
+}
+// Kod (6 karakter) ya da ad. Çözülür: 'gonderildi' | 'zaten-arkadas' | 'karsilikli-kabul'. Hata: Error(kod).
+export async function arkadasEkle(girdi) {
+  const t = String(girdi || '').trim();
+  if (!t) throw hata('kod-gecersiz');
+  if (/^[A-Za-z2-9]{6}$/.test(t)) {
+    try { return (await yetkili('/arkadas/ekle', { metod: 'POST', govde: { kod: t.toUpperCase() } })).durum; }
+    catch (e) { if (e.kod !== 'bulunamadi') throw e; /* 6 harfli bir ad olabilir */ }
+  }
+  return (await yetkili('/arkadas/ekle', { metod: 'POST', govde: { ad: t } })).durum;
+}
+export const arkadasYanit = (oyuncuId, kabul) => yetkili('/arkadas/yanit', { metod: 'POST', govde: { oyuncuId, kabul: !!kabul } });
+export const arkadasSil = (oyuncuId) => yetkili('/arkadas/sil', { metod: 'POST', govde: { oyuncuId } });
+// Ana menü bildirimi için hafif özet (60 sn önbellekli). Çözülür: { gelen, olay } (olay: görülmemiş en yeni 'rekor-kirildi' ya da null) ya da null.
+let ozetZaman = 0, ozetSonuc = null;
+export async function arkadasOzet(zorla = false) {
+  if (!zorla && Date.now() - ozetZaman < 60000) return ozetSonuc;
+  const sv = getSave();
+  if (!sv.profil.token && !sv.profil.oyuncuId) return null; // hiç kaydolmamış: sorma
+  try {
+    const r = await arkadasListe();
+    if (r.onbellek) return ozetSonuc;
+    const g = sv.arkadas.gorulen || 0;
+    const yeni = r.olaylar.filter((o) => o.tur === 'rekor-kirildi' && o.zaman > g).sort((a, b) => b.zaman - a.zaman);
+    ozetSonuc = { gelen: r.gelen.length, olay: yeni[0] || null, olaySayisi: yeni.length };
+    ozetZaman = Date.now();
+    return ozetSonuc;
+  } catch { return ozetSonuc; }
+}
+export function olaylariGordu(zaman) {
+  const sv = getSave();
+  if (zaman > (sv.arkadas.gorulen || 0)) { sv.arkadas.gorulen = zaman; writeSave(); }
+  if (ozetSonuc) ozetSonuc = { ...ozetSonuc, olay: null, olaySayisi: 0 };
+}
+export function ozetSifirla() { ozetZaman = 0; }
+
+// ---- hayalet ----
+// Kendi hayaletini sunucuya yollar; çözülür: { kaydedildi }. Hatalar çağırana gider (kuyruk yönetimi hayaletKuyrukBosalt'ta).
+export const hayaletYukle = (bolum, sureMs, veri) => yetkili('/hayalet', { metod: 'POST', govde: { bolum, sureMs, veri } });
+const KALICI_HAYALET_RED = new Set(['sure-tutarsiz', 'sure-kisa', 'veri-gecersiz', 'cok-buyuk', 'bolum-gecersiz', 'yetkisiz', 'bulunamadi']);
+let hBosaltiyor = null;
+// Yerelde saklı ama sunucuya gitmemiş hayaletleri yollar (bölüm kuyruğu boşken çağrılır). Ağ yoksa durur, sonra tekrar dener.
+export function hayaletKuyrukBosalt() {
+  if (hBosaltiyor) return hBosaltiyor;
+  hBosaltiyor = (async () => {
+    for (const bolum of sunucuKuyrugu()) {
+      const h = yerelHayalet(bolum);
+      if (!h) { kuyrukCikar(bolum); continue; }
+      try { await hayaletYukle(bolum, h.ms, h.v); kuyrukCikar(bolum); }
+      catch (e) {
+        if (KALICI_HAYALET_RED.has(e.kod)) { kuyrukCikar(bolum); continue; }
+        break; // ağ / bolum-tamamlanmadi / çok-istek: sonra
+      }
+    }
+  })().catch(() => {}).finally(() => { hBosaltiyor = null; });
+  return hBosaltiyor;
+}
+// Bekleyen her şeyi (bölüm raporları + hayaletler) göndermeyi dener; sessiz.
+export const bekleyenleriGonder = () => (kuyruk().length || sunucuKuyrugu().length ? kuyrukBosalt() : Promise.resolve(null));
+// Bu bölümde hayaleti olan arkadaşlar: [{ oyuncuId, ad, karakter, sureMs }] (süreye göre artan). Ağ yoksa reddedilir.
+export async function hayaletArkadaslar(bolum) { return (await yetkili(`/hayalet/arkadaslar/${bolum}`)).liste || []; }
+const hayaletOnbellek = new Map();
+// Çözülür: { oyuncuId, ad, karakter, sureMs, h (çözülmüş), veri }. Bozuk veri → Error('bilinmiyor').
+export async function hayaletGetir(oyuncuId, bolum, bilinenSure) {
+  const k = `${oyuncuId}:${bolum}`;
+  const o = hayaletOnbellek.get(k);
+  if (o && o.sureMs === bilinenSure) return o; // liste süresi aynıysa önbellek geçerli
+  const r = await yetkili(`/hayalet/${oyuncuId}/${bolum}`);
+  const h = coz(r.veri);
+  if (!h) throw hata('bilinmiyor');
+  const s = { ...r, h };
+  hayaletOnbellek.set(k, s);
+  return s;
 }

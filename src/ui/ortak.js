@@ -253,6 +253,15 @@ export function oyuncuGorsel(s, skin, x, y, olcek = 3) {
   return c;
 }
 
+// Karakter avatarı (sıralama/arkadaş satırları: 3. kare, alt ortası); doku yoksa yedek görsel
+export function avatar(s, karakter, x, y, olcek = 1.2) {
+  const tx = 'player-' + (karakter || 'blue');
+  if (s.textures.exists(tx) && s.textures.get(tx).frameTotal >= 6) return s.add.image(x, y, tx, 3).setOrigin(0.5, 1).setScale(olcek);
+  const o = oyuncuGorsel(s, karakter || 'blue', x, y, olcek);
+  o.setOrigin?.(0.5, 1);
+  return o;
+}
+
 // ödül satırı: [ikon sayı] [ikon sayı] ... sağa hizalı, container'a eklenir; toplam genişliği döner
 export function odulSatir(s, cont, xSag, y, odul, o = {}) {
   const sz = o.boyut ?? 11;

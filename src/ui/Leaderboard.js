@@ -4,18 +4,19 @@ import { getSave } from '../meta/save.js';
 import { siralama } from '../platform/sunucu.js';
 import { istatistikler } from '../meta/profil.js';
 
-const SEKMELER = [['ilerleme', 'En İleri'], ['yildiz', 'Yıldız']];
+// [anahtar, ad, tur, kapsam]
+const SEKMELER = [['ilerleme', 'En İleri', 'ilerleme', ''], ['yildiz', 'Yıldız', 'yildiz', ''], ['arkadas', 'Arkadaşlar', 'ilerleme', 'arkadas']];
 const MADALYA = [C.gold, 0xC9CED6, 0xD08A55];
 
 export class Leaderboard extends Phaser.Scene {
   constructor() { super('Leaderboard'); }
-  init(d) { this.tur = d?.tur || 'ilerleme'; }
+  init(d) { this.tur = d?.tur || 'ilerleme'; } // tur = sekme anahtarı
   create() {
     const W = temel(this);
     this.W = W;
     baslik(this, W, 'Sıralama', { anahtar: true });
     engel(this, 0, 34, W, 30, 15);
-    this.sekmeD = SEKMELER.map(([k, ad], i) => dugme(this, W / 2 + (i ? 78 : -78), 50, 148, 24, ad, () => this.git(k), { size: 12 }).setDepth(16));
+    this.sekmeD = SEKMELER.map(([k, ad], i) => dugme(this, W / 2 + (i - 1) * 104, 50, 100, 24, ad, () => this.git(k), { size: 12 }).setDepth(16));
     this.alan = kaydir(this, 0, 90, W, 138);
     this.kutu = this.alan.c;
     this.alt = this.add.container(0, 0);
@@ -32,10 +33,11 @@ export class Leaderboard extends Phaser.Scene {
     const yt = yazi(this, this.W / 2, 140, 'Yükleniyor…', 14, C.soft); this.kutu.add(yt); yt.y = 50;
     this.alan.ayarla(0);
     let r = null;
-    try { r = await siralama(tur, 50); } catch { r = null; }
+    const [, , t, kapsam] = SEKMELER.find((q) => q[0] === tur);
+    try { r = await siralama(t, 50, kapsam); } catch { r = null; }
     if (!this.scene.isActive() || this.yuk !== sira || this.tur !== tur) return;
     this.kutu.removeAll(true);
-    if (!r) { this.bos('Sıralamaya şu an ulaşılamıyor. İnternetini kontrol edip tekrar dene.'); return; }
+    if (!r) { this.bos(tur === 'arkadas' ? 'Arkadaş sıralamasına şu an ulaşılamıyor. İnternetini kontrol edip tekrar dene.' : 'Sıralamaya şu an ulaşılamıyor. İnternetini kontrol edip tekrar dene.'); return; }
     if (r.onbellek) this.uyariGoster(`Çevrimdışısın: ${Math.max(1, Math.round((Date.now() - r.zaman) / 60000))} dk önceki sıralama gösteriliyor.`);
     this.ciz(r);
   }
@@ -52,7 +54,14 @@ export class Leaderboard extends Phaser.Scene {
   }
   ciz(r) {
     const W = this.W, c = this.kutu, ben = getSave().profil.oyuncuId;
-    if (!r.liste.length) { this.bos('Henüz kimse sıralamada değil. İlk sen ol!'); return; }
+    if (!r.liste.length) {
+      if (this.tur === 'arkadas') { // arkadaşsızsa: ekleme yolu göster
+        this.kutu.add(yazi(this, W / 2, 40, 'Arkadaşların henüz sıralamada değil.\nArkadaş ekleyip kimin önde olduğunu gör!', 13, C.soft, { wrap: W - 60 }));
+        this.alt.add(dugme(this, W / 2, 252, 160, 28, 'Arkadaş ekle', () => this.scene.start('Arkadaslar'), { size: 13 }));
+        this.alan.ayarla(0);
+      } else this.bos('Henüz kimse sıralamada değil. İlk sen ol!');
+      return;
+    }
     const satir = (x, y, w, o, vurgu) => {
       const g = this.add.graphics();
       g.fillStyle(vurgu ? C.green : C.edge).fillRoundedRect(x, y + 2, w, 22, 5); g.fillStyle(vurgu ? 0xEAF6C8 : C.panel).fillRoundedRect(x, y, w, 22, 5);
