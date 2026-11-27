@@ -131,6 +131,78 @@
       "frames": 2,
       "fps": 0,
       "note": "kare0 kapalı, kare1 açık"
+    },
+    {
+      "key": "player-tilki",
+      "file": "player-tilki.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-kedi",
+      "file": "player-kedi.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-kurbaga",
+      "file": "player-kurbaga.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-robot",
+      "file": "player-robot.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-ninja",
+      "file": "player-ninja.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-astronot",
+      "file": "player-astronot.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-ejderha",
+      "file": "player-ejderha.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
+    },
+    {
+      "key": "player-sovalye",
+      "file": "player-sovalye.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "frames": 5,
+      "fps": 0,
+      "note": "kareler: 0 dur, 1 koş, 2 koş, 3 zıpla, 4 düş (player-blue ile aynı düzen)"
     }
   ],
   "images": [
