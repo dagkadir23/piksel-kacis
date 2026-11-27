@@ -6,20 +6,20 @@ Durum: ✅ bitti · 🔄 ajanda · ⏳ sırada · ⛔ yapılmayacak
 |---|---|---|---|
 | 1 | Bölümlerin arkasına dünyalara göre ilerleyen arka plan | ✅ | 8a323d9 — 6 dünya × 4 katman, gün saati kayar |
 | 2 | Görüntü kalitesi | ✅ | 8a323d9 — kamera titremesi giderildi (cihaz pikseline hizalı takip) |
-| 3 | Expo'ya taşı | 🔄 | Expo ajanı — 88d4dab WIP; APK derlemesi (gradle) |
-| 4 | Ödüllü reklam teşvikleri (2x altın, ücretsiz elmas, çark, sandık anahtarı; geçiş reklamı kuralları) | 🔄 | Oyun tarafı ✅ (01d7a8d–e7a4f50, günde 12); Expo AdMob ajanda |
-| 5 | Paket satın alma (elmas/altın paketleri, başlangıç paketi, karakter paketi, reklamsız) | 🔄 | Mağaza ✅ (sahte modda test edildi); Expo Play Billing ajanda |
+| 3 | Expo'ya taşı | ✅ | Expo kabuğu + APK derlendi (v1.0.0) |
+| 4 | Ödüllü reklam teşvikleri (2x altın, ücretsiz elmas, çark, sandık anahtarı; geçiş reklamı kuralları) | ✅ | Oyun tarafı ✅ (günde 12); Expo'da AdMob (şimdilik Google test kimlikleri) |
+| 5 | Paket satın alma (elmas/altın paketleri, başlangıç paketi, karakter paketi, reklamsız) | ✅ | Mağaza ✅; gerçek satın alma yalnızca Expo kabuğunda (kabuksuz üretimde pasif); Play Console bağlanınca canlı |
 | 6 | Yeni karakterler (altın/elmas ya da paketle) | ✅ | 13 karakter (8 yeni), seçme/önizleme, haftalık %30 teklif |
 | 7 | Bölümü olduğu yerden devam ettirme (reklam ya da elmas) | ✅ | reklam (deneme başına 1) ya da 10/20/40 elmas, 2,5 sn dokunulmazlık |
 | 8 | Her kullanıcıya profil | ✅ | ekran + API (server/, KURULUM.md); VPS'e kurulum bekliyor |
 | 9 | Sıralama (en ileri gidenler) | ✅ | En İleri / Yıldız; çevrimdışı önbellek |
-| 10 | Arkadaş ekleme | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5, test 63/63); oyun tarafı 🔄 arkadaş/hayalet ajanında |
-| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | 🔄 / ⏳ | Sunucu uçları ✅ (9a10ec5); oyun tarafı 🔄 arkadaş/hayalet ajanında |
+| 10 | Arkadaş ekleme | ✅ | sunucu + oyun tarafı ✅ (test 63/63); VPS'e kurulum bekliyor |
+| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | ✅ | sunucu + oyun tarafı ✅; bitince hayalet solar |
 | 12 | Gerçek zamanlı ortak oyun | ⛔ | Kullanıcı kararı: boşver |
-| 13 | Tüm testler | ⏳ | build, meta testleri, levels:check, sunucu test.mjs, Playwright duman testi |
-| 14 | APK'lar | ⏳ | Capacitor tam + demo, Expo tam + demo → `apk/` |
+| 13 | Tüm testler | ✅ | build, meta testleri, levels:check, sunucu test.mjs, Playwright duman testi |
+| 14 | APK'lar | ✅ | Capacitor tam + demo, Expo tam + demo → `apk/` |
 | 15 | GitHub'a push | sürekli | ana oturum, her ajan raporundan sonra |
-| 17 | Oyunun adı **Zıpzıp Macera** olacak, son hali **v1.0.0** | ⏳ | en sonda: uygulama adı (Capacitor+Expo), menü/açılış başlığı, index.html title, README, APK adları `ZipzipMacera-v1.0.0*.apk`, versionCode/versionName. Paket kimlikleri (com.ziat.pikselkacis[.expo]) ve kayıt anahtarı DEĞİŞMEZ (eski kayıtlar ve kurulu demo bozulmasın). Klasör/repo adı aynı kalır. |
+| 17 | Oyunun adı **Zıpzıp Macera** olacak, son hali **v1.0.0** | ✅ | en sonda: uygulama adı (Capacitor+Expo), menü/açılış başlığı, index.html title, README, APK adları `ZipzipMacera-v1.0.0*.apk`, versionCode/versionName. Paket kimlikleri (com.ziat.pikselkacis[.expo]) ve kayıt anahtarı DEĞİŞMEZ (eski kayıtlar ve kurulu demo bozulmasın). Klasör/repo adı aynı kalır. |
 | 18 | v1.0.0'ı yayınla | ⏳ | GitHub (özel depo) sürümü `v1.0.0` + APK'lar ekli. Play Store hesabı yok → mağazaya yükleme sonra. |
 | 16 | Bilgisayarı kapat | ⏳ | en son, her şey push edildikten sonra |
 
