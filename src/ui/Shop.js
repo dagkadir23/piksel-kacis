@@ -133,7 +133,7 @@ export class Shop extends Phaser.Scene {
     if (tid) {
       const k = skinBul(tid), f = fiyatOf(k), p = para(f), eski = para(k.fiyat);
       const g = this.add.graphics(); g.fillStyle(C.edge).fillRoundedRect(pad, y + 3, rw, 52, 7); g.fillStyle(C.panel).fillRoundedRect(pad, y, rw, 52, 7); c.add(g);
-      c.add(canliKarakter(this, tid, pad + 30, y + 40, 2.5));
+      c.add(canliKarakter(this, tid, pad + 30, y + 26, 2.5));
       c.add(yazi(this, pad + 60, y + 14, `Günün teklifi: ${k.ad}`, 14, C.text, { ox: 0, bold: true }));
       c.add(yazi(this, pad + 60, y + 34, `Bu hafta %${TEKLIF_INDIRIM * 100} indirimli (normal ${sayi(eski.n)})`, 12, C.red, { ox: 0 }));
       const sv = getSave(), yeter = sv[p.tur] >= p.n;

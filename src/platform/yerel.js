@@ -11,6 +11,8 @@ const HATA_METNI = {
   bilinmiyor: 'Beklenmeyen bir hata oldu.',
 };
 export const hataMetni = (kod) => HATA_METNI[kod] || HATA_METNI.bilinmiyor;
+// Tiny5 yazı tipinde ₺ simgesi yok: "₺29,99" → "29,99 TL"
+export const fiyatGoster = (f) => (typeof f === 'string' && f.includes('₺') ? `${f.replace('₺', '').trim()} TL` : f);
 const hata = (kod) => { const e = new Error(kod); e.kod = kod; return e; };
 
 export const kabukVar = () => typeof window !== 'undefined' && !!window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function';
@@ -73,15 +75,15 @@ export function reklamGecis() {
 }
 // [{ sku, fiyat:'₺29,99', baslik }]
 export function urunler(skular) {
-  if (kabukVar()) return iste({ t: 'urunler', skular }, 10000).then((l) => (Array.isArray(l) ? l : []));
-  return Promise.resolve(skular.filter((s) => SAHTE_FIYAT[s]).map((sku) => ({ sku, fiyat: SAHTE_FIYAT[sku][0], baslik: SAHTE_FIYAT[sku][1] })));
+  if (kabukVar()) return iste({ t: 'urunler', skular }, 10000).then((l) => (Array.isArray(l) ? l.map((u) => ({ ...u, fiyat: fiyatGoster(u.fiyat) })) : []));
+  return Promise.resolve(skular.filter((s) => SAHTE_FIYAT[s]).map((sku) => ({ sku, fiyat: fiyatGoster(SAHTE_FIYAT[sku][0]), baslik: SAHTE_FIYAT[sku][1] })));
 }
 // Çözülür: { sku, token }. İptal → Error('iptal').
 export function satinAl(sku) {
   if (kabukVar()) return iste({ t: 'satinal', sku }, 180000);
   if (!sahteSurucu) return Promise.reject(hata('yok'));
   const b = SAHTE_FIYAT[sku];
-  return sahteSurucu({ tur: 'satin', sku, baslik: b?.[1] || sku, fiyat: b?.[0] || '' }).then((ok) => {
+  return sahteSurucu({ tur: 'satin', sku, baslik: b?.[1] || sku, fiyat: fiyatGoster(b?.[0]) || '' }).then((ok) => {
     if (!ok) throw hata('iptal');
     if (KALICI.includes(sku)) { const l = sahteSahip(); if (!l.includes(sku)) try { localStorage.setItem(SAHTE_ANAHTAR, JSON.stringify([...l, sku])); } catch {} }
     return { sku, token: `test-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}` };

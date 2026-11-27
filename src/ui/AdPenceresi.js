@@ -35,6 +35,8 @@ export class AdPenceresi extends Phaser.Scene {
     document.body.appendChild(el);
     const guncelle = () => { this.hata.setText(''); metin.setText(el.value + (Math.floor(this.time.now / 450) % 2 ? '|' : '')); };
     el.addEventListener('input', guncelle);
+    // Phaser (Hud) A/D/W/Boşluk tuşlarını pencere düzeyinde yakalar; yazmayı engellemesin
+    for (const t of ['keydown', 'keyup', 'keypress']) el.addEventListener(t, (e) => e.stopPropagation());
     el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); this.kaydet(); } });
     this.time.addEvent({ delay: 450, loop: true, callback: guncelle });
     guncelle();
