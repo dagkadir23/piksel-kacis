@@ -5,6 +5,27 @@ import { odulluIste } from '../meta/reklam.js';
 import { devamFiyat, DEVAM_SURE, elmasYeter, elmasOde } from '../meta/devam.js';
 import { toast } from '../meta/ortak.js';
 
+// Geri sayım rakamı: Tiny5 büyük boyutta (24-32 px) ve kesirli kamera zoom'unda 0/3/8/9 gibi eğri rakamları noktalı/dağınık çiziyordu
+// (docs/para-onizleme/08-devam-et.png). Font yerine 3×5 piksel şablonundan Graphics ile çizilir: her zoom'da keskin ve okunaklı.
+const RAKAM = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
+function pikselSayi(s, x, y, renk, px = 6) {
+  const g = s.add.graphics();
+  return {
+    g,
+    setText(t) {
+      g.clear();
+      const str = String(t), w = str.length * 4 * px - px; // rakamlar arası 1 piksel boşluk
+      str.split('').forEach((ch, k) => {
+        const sb = RAKAM[+ch]; if (!sb) return;
+        for (let i = 0; i < 15; i++) if (sb[i] === '1') {
+          const cx = Math.round(x - w / 2) + k * 4 * px + (i % 3) * px, cy = Math.round(y - 2.5 * px) + Math.floor(i / 3) * px;
+          g.fillStyle(renk).fillRect(cx, cy, px, px);
+        }
+      });
+    },
+  };
+}
+
 const NEDEN = { dead: 'Canların bitti', caught: 'Canavar seni yakaladı', fell: 'Boşluğa düştün' };
 
 // Tüm canlar bitince Game üstünde açılır: reklam ya da elmasla kaldığın yerden devam, ya da vazgeç.
@@ -24,7 +45,8 @@ export class Devam extends Phaser.Scene {
     panel(this, px, py, pw, ph, { r: 8 });
     yazi(this, W / 2, py + 24, 'Devam etmek ister misin?', 18, C.text, { bold: true });
     yazi(this, W / 2, py + 46, NEDEN[d.reason] || 'Bitti', 12, C.soft);
-    this.sayac = yazi(this, W / 2, py + 76, String(this.kalan), 30, C.red, { bold: true });
+    this.sayac = pikselSayi(this, W / 2, py + 76, C.red);
+    this.sayac.setText(this.kalan);
     const by = py + 118;
     const r = dugme(this, W / 2 - 76, by, 138, 36, 'Reklam izle', () => this.reklamIzle(), { icon: 'icon-gift', iconSize: 18, size: 13 });
     if (!d.reklam) r.setEnabled(false);
