@@ -5,3 +5,9 @@ android/app/build/
 android/.gradle/
 android/local.properties
 *.log
+expo/node_modules/
+expo/android/
+expo/ios/
+expo/.expo/
+expo/dist/
+expo/assets/oyun/oyun.html
