@@ -1,25 +1,33 @@
-# Yarım kalan işler (2026-11-27, kullanım limiti nedeniyle durduruldu)
+# İş takibi — Piksel Kaçış (kullanıcı istekleri, 2026-11-27/28)
 
-Kaldığı yerden devam için sırayla:
+Durum: ✅ bitti · 🔄 ajanda · ⏳ sırada · ⛔ yapılmayacak
 
-## Bitti
-- Dünyaya göre 4 katmanlı paralaks arka plan + gün saati + titremesiz kamera (commit 8a323d9, pushlandı).
+| # | İstek | Durum | Kim / not |
+|---|---|---|---|
+| 1 | Bölümlerin arkasına dünyalara göre ilerleyen arka plan | ✅ | 8a323d9 — 6 dünya × 4 katman, gün saati kayar |
+| 2 | Görüntü kalitesi | ✅ | 8a323d9 — kamera titremesi giderildi (cihaz pikseline hizalı takip) |
+| 3 | Expo'ya taşı | 🔄 | Expo ajanı — 88d4dab WIP; APK derlemesi (gradle) |
+| 4 | Ödüllü reklam teşvikleri (2x altın, ücretsiz elmas, çark, sandık; geçiş reklamı kuralları) | 🔄 | Oyun ajanı (oyun) + Expo ajanı (AdMob test kimlikleri) |
+| 5 | Paket satın alma (elmas/altın paketleri, başlangıç paketi, karakter paketi, reklamsız) | 🔄 | Oyun ajanı (mağaza) + Expo ajanı (Play Billing) |
+| 6 | Yeni karakterler (altın/elmas ya da paketle) | 🔄 | 4d90111 8 çizim ✅; seçme ekranı + fiyatlar ajanda |
+| 7 | Bölümü olduğu yerden devam ettirme (reklam ya da elmas) | 🔄 | Oyun ajanı |
+| 8 | Her kullanıcıya profil | 🔄 | Oyun ajanı (ekran) + sunucu ajanı (API) |
+| 9 | Sıralama (en ileri gidenler) | 🔄 | Oyun ajanı (ekran) + sunucu ajanı (API) |
+| 10 | Arkadaş ekleme | 🔄 / ⏳ | Sunucu uçları ajanda; oyun tarafı oyun ajanı bitince |
+| 11 | Hayalet yarışı (arkadaşla birlikte oynama, eşzamansız) | 🔄 / ⏳ | Sunucu uçları ajanda; oyun tarafı oyun ajanı bitince |
+| 12 | Gerçek zamanlı ortak oyun | ⛔ | Kullanıcı kararı: boşver |
+| 13 | Tüm testler | ⏳ | build, meta testleri, levels:check, sunucu test.mjs, Playwright duman testi |
+| 14 | APK'lar | ⏳ | Capacitor tam + demo, Expo tam + demo → `apk/` |
+| 15 | GitHub'a push | sürekli | ana oturum, her ajan raporundan sonra |
+| 16 | Bilgisayarı kapat | ⏳ | en son, her şey push edildikten sonra |
 
-## Yarım kaldı (ajanlar WIP commit attı ya da atmaya çalıştı — `git log` ve `git status` ile kontrol et)
-1. **Expo'ya taşıma** — `expo/`, `scripts/tek-dosya.mjs`, `src/game/haptics.js` köprüsü, `npm run build:expo`, `apk:expo`.
-   WIP 88d4dab: tek dosya oyun.html (doğrulandı), Expo SDK 58.1 uygulaması (`npx expo export` geçti). Kalan: `npm run apk:expo:demo` gradle 9.4.1 indirirken takıldı (yavaş ağ) → ya bekle ya da apk-expo.mjs'de prebuild sonrası distributionUrl'yi ~/.gradle/wrapper/dists'teki hazır 9.5.0/9.7.1'e çevir; JDK 17 uyumu ve expo-navigation-bar immersive cihazda doğrulanmadı; adb denemesi yok.
-2. **Oyun içi para kazanma** (sözleşme `docs/YEREL-KOPRU.md`) — `src/platform/yerel.js`, `src/platform/sunucu.js`, Devam Et (reklam/elmas), ödüllü reklam yerleri + günlük sınır, geçiş reklamı kuralları, 6+ yeni karakter (`scripts/cizim-karakter.py`), mağaza sekmeleri (Karakterler/Paketler/Ücretsiz) + başlangıç paketi, profil (takma ad), sıralama ekranı, menü düğmeleri.
-   Yapılan: yalnızca 8 karakter sprite'ı (4d90111: tilki, kedi, kurbaga, robot, ninja, astronot, ejderha, sovalye; scripts/cizim-karakter.py, önizleme docs/para-onizleme/karakterler.png). Geri kalan her şey yapılmadı.
-   Ajanın planı: save.js SAVE_VERSION=3 (profil, reklam gün sayaçları + son geçiş zamanı, satin tokenlar/kalici, teklif, stats.playMs, sunucu kuyruk/önbellek); yeni meta/reklam.js (günde 12, elmas 3/gün, geçiş kuralı), meta/devam.js (10/20/40 elmas), meta/satin.js (token tekrar ödül vermez); Game.js fail() → devam teklifi, son zemin konumu + tam can + 2,5 sn dokunulmazlık, kovalayanı geri it, süre dolumunda devam yok; sahneler Katman (sahte reklam/satın alma), Devam, Profile, Leaderboard; Shop yeniden; sandıkta "reklamla anahtar". Önce: üst sahne dokunmayı alt sahneye sızdırıyor mu dene.
-   Önerilen fiyatlar: tilki 1200, kedi 1500, kurbaga 1800 altın; robot 60, ninja 80, astronot 100 elmas; ejderha 400, sovalye 500 elmas (ikisi karakter_paketi ile de); baslangic_paketi robot/ninja/astronot/purple'dan birini verir.
-3. **Profil/sıralama sunucusu** — `server/` (PHP 8 + SQLite). WIP 6028817 (+ dosyaların bir kısmı 88d4dab'ye karışmış): index.php yönlendirici (+ GET /saglik), db.php (WAL, user_version göç), kimlik.php (token SHA-256, hız sınırları), dogrulama/kufur.php, islemler.php (5 uç), arac.php CLI. HİÇ ÇALIŞTIRILMADI.
-   Kalan: `php -l` (PHP 8.5.13 yerelde var), server/veri/.gitkeep, server/test.mjs (`php -S 127.0.0.1:8099 -t server/public`), server/KURULUM.md, hata düzeltme. VPS'e kurulmadı; piksel.ziatstudio.com DNS'i yok.
-   Sözleşme notları: aynı cihazla /kayit yeni token üretir (istemci yeniden kaydetmeli); ek alanlar adDegisti/adSebep/mevcut; hata kodları bolum-atlama, sure-kisa, cok-istek, yetkisiz, bulunamadi; bölüm geçmemiş oyuncu sira=null; Bearer'sız okuma IP başına 120/dk.
+## Sonraya kalanlar (kullanıcı onayı gerekir)
+- Sunucuyu VPS'e kurma + `piksel.ziatstudio.com` DNS kaydı (`server/KURULUM.md`).
+- Gerçek AdMob / Google Play Console kimlikleri, satın alma sunucu doğrulaması.
+- Telefonda gerçek cihaz testi (Expo APK, immersive, reklam, titreşim).
 
-## Sırada (henüz başlanmadı)
-4. **Expo tarafı reklam + satın alma**: AdMob (Google test kimlikleri) + Google Play Billing, köprü `docs/YEREL-KOPRU.md` §1. Expo Go'da reklam çalışmaz → geliştirme APK'sı.
-5. **Arkadaş sistemi + hayalet yarışı**: sözleşme `docs/ARKADAS-HAYALET.md` (sunucu uçları + oyun içi). Gerçek zamanlı ortak oyun YAPILMAYACAK (kullanıcı kararı).
-6. Sunucuyu VPS'e kurma (kullanıcı onayıyla), gerçek AdMob/Play kimlikleri, satın alma sunucu doğrulaması.
-7. Hepsi bitince: Expo APK'yı yeniden derle, telefonda dene, push.
-
-Kural: işler alt ajanlara verilir (Sonnet, net dosya sahipliği, ajanlar push etmez; ana oturum doğrular ve push eder).
+## Teknik notlar (ajan raporlarından)
+- Expo: SDK 58.1, oyun tek dosya `expo/assets/oyun/oyun.html` (derleme çıktısı, commit dışı). Gradle 9.4.1 indirmesi yavaş → hazır 9.7.1/9.5.0'a yönlendirme `apk-expo.mjs`'de.
+- Sunucu: PHP 8 + SQLite; aynı cihazla /kayit yeni token verir; hata kodları ad-gecersiz, ad-alinmis, kufur, bolum-atlama, sure-kisa, cok-istek, yetkisiz, bulunamadi.
+- Karakter fiyatları: tilki 1200, kedi 1500, kurbaga 1800 altın; robot 60, ninja 80, astronot 100 elmas; ejderha 400, sovalye 500 elmas (karakter_paketi ile de).
+- Oyun ajanının planı: save.js SAVE_VERSION=3; meta/reklam.js (günde 12, elmas 3/gün), meta/devam.js (10/20/40), meta/satin.js (token tekrar ödül vermez); sahneler Katman, Devam, Profile, Leaderboard; Shop yeniden.
