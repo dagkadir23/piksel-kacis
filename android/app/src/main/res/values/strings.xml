@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Piksel Kaçış</string>
-    <string name="title_activity_main">Piksel Kaçış</string>
+    <string name="app_name">Zıpzıp Macera</string>
+    <string name="title_activity_main">Zıpzıp Macera</string>
     <string name="package_name">com.ziat.pikselkacis</string>
     <string name="custom_url_scheme">com.ziat.pikselkacis</string>
 </resources>
