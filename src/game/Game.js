@@ -15,7 +15,30 @@ import { RES } from '../res.js';
 
 const T = TILE;
 const DECO = { m: [30, 31], r: [32, 33], v: [34, 35], n: [36, 37] };
-const CLOUDS = [1, 2, 11, 12];
+
+// ---- Paralaks arka plan (docs/SEVIYE-URETICI.md dünya tablosu) ----
+// Katman dokuları gri maske (scripts/cizim-arkaplan.py); renk burada verilir: ufuk rengiyle karıştırılmış
+// (havada kaybolma) soluk tonlar, böylece ön plandaki çizgili karo/düşman/altın hep daha belirgin kalır.
+// sky: [sabah, öğle, akşam] × [tepe, ufuk]; tint: [uzak, orta, yakın]; mix: ufka karışım oranı.
+const BG_WORLD = {
+  1: { sky: [[0xF7DAC8, 0xFDEDCB], [0xD6E9E6, 0xF6F1DD], [0xF1BFAE, 0xFBD8A6]], tint: [0x8FC4B0, 0x86BC98, 0x93C985], mix: [0.50, 0.58, 0.66] },
+  2: { sky: [[0xF8DFCC, 0xFDEED6], [0xEDE8D6, 0xFAF3E0], [0xEFC8B4, 0xFAD9B0]], tint: [0xB6B3D6, 0xA3C79C, 0xD3A2B6], mix: [0.50, 0.56, 0.62] },
+  3: { sky: [[0xF5D2B8, 0xFBE3C4], [0xF3DCC0, 0xFBEBD2], [0xE9AE96, 0xF6C79A]], tint: [0xD9A78A, 0xCC8F74, 0xBD7F66], mix: [0.46, 0.54, 0.62] },
+  4: { sky: [[0xD9D5DE, 0xEBE3E3], [0xC9D3E2, 0xE3E7EA], [0xBDA9BC, 0xE1BFB5]], tint: [0x98A2BA, 0x8C96AE, 0x7E889F], mix: [0.42, 0.50, 0.58] },
+  5: { sky: [[0xD6DDEA, 0xEDE6E8], [0xC4DDEE, 0xE6F0F2], [0xC8B2CC, 0xEFC9C4]], tint: [0xAAC0DC, 0x9CB2D2, 0x8CA2C5], mix: [0.42, 0.50, 0.58] },
+  6: { sky: [[0xE6D2EA, 0xF8DDE0], [0xCFD6F0, 0xF0E6F2], [0xD8A9C9, 0xF6C2B6]], tint: [0xB9A9D9, 0xD9A2BA, 0x9DC5D1], mix: [0.50, 0.58, 0.66] },
+};
+// Katman: fx/fy kamera kayma oranı, row doku zemin satırı, frac ufuk çizgisinin ekran yüksekliğindeki oranı.
+const BG_LAYERS = [
+  { k: 'far', fx: 0.12, fy: 0.08, row: 300, frac: 0.58 },
+  { k: 'mid', fx: 0.28, fy: 0.14, row: 308, frac: 0.64 },
+  { k: 'near', fx: 0.50, fy: 0.22, row: 316, frac: 0.70 },
+];
+const SKY_BANDS = 7;
+const lerpRgb = (a, b, t) => {
+  const c = (sh) => Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
+  return (c(16) << 16) | (c(8) << 8) | c(0);
+};
 const ENEMY = { g: 'grub', b: 'bee', f: 'fly' };
 const ENEMY_FRAME = { grub: 55, bee: 51, fly: 53 };
 const SPRING_VEL = 480, STOMP_VEL = 250, STOMP_VEL_HELD = 330;
@@ -88,6 +111,8 @@ export class Game extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setViewport(0, 0, RES.devW, RES.devH);
     cam.setZoom(RES.gameZoom);
+    if (this.camT) this.snapCamera();
+    this.layoutBackground();
   }
 
   // Kamera sarsıntısı: güç, eski 270 px'lik görünüme göre verilir; zoom/tuval boyutundan bağımsız dünya pikseline çevrilir.
@@ -97,15 +122,67 @@ export class Game extends Phaser.Scene {
     cam.shake(ms, px / (cam.width * cam.zoom));
   }
 
+  // Dünyaya göre 4 katmanlı paralaks: gökyüzü bantları (sabit) + güneş + bulut + uzak/orta/yakın silüet.
+  // Dünya içindeki sıraya (0–24) göre gün saati kayar: sabah → öğle → akşam; renkler düz bantlar kalır.
   buildBackground() {
-    const viewW = RES.devW / RES.gameZoom;
-    const n = Math.ceil(this.worldW / 110) + 4;
-    for (let i = 0; i < n; i++) {
-      const sf = 0.15 + this.rng.frac() * 0.25;
-      const x = this.rng.frac() * ((this.worldW - viewW) * sf + viewW);
-      const y = 10 + this.rng.frac() * this.worldH * 0.42;
-      this.add.image(Math.round(x), Math.round(y), KT, this.rng.pick(CLOUDS)).setScrollFactor(sf, sf).setDepth(-10);
+    const lv = this.level;
+    const world = Math.min(6, Math.max(1, Number(lv.world) || Math.floor(((lv.id || 1) - 1) / 25) + 1));
+    const cfg = BG_WORLD[world];
+    const t = Math.min(1, Math.max(0, (((lv.id || 1) - 1) % 25) / 24));
+    const u = t < 0.5 ? t * 2 : (t - 0.5) * 2;
+    const [a, b] = t < 0.5 ? [cfg.sky[0], cfg.sky[1]] : [cfg.sky[1], cfg.sky[2]];
+    const skyTop = lerpRgb(a[0], b[0], u), skyHor = lerpRgb(a[1], b[1], u);
+    const bg = this.bg = { bands: [], layers: [], sun: null, t };
+    for (let i = 0; i < SKY_BANDS; i++) {
+      const col = lerpRgb(skyTop, skyHor, i / (SKY_BANDS - 1));
+      bg.bands.push(this.add.rectangle(0, 0, 8, 8, col).setScrollFactor(0).setDepth(-30));
     }
+    bg.sun = this.add.image(0, 0, 'bg-sun').setScrollFactor(0).setDepth(-29)
+      .setTint(lerpRgb(0xFFF3C8, 0xFFC890, Math.max(0, t - 0.4) / 0.6));
+    const white = lerpRgb(skyHor, 0xFFFFFF, 0.7);
+    bg.layers.push({ ts: this.add.tileSprite(0, 0, 8, 8, `bg-w${world}-cloud`).setScrollFactor(0).setDepth(-28).setTint(white),
+      fx: 0.05, fy: 0.04, row: 0, frac: 0, drift: 2 });
+    BG_LAYERS.forEach((L, i) => {
+      const tint = lerpRgb(skyHor, cfg.tint[i], cfg.mix[i]);
+      bg.layers.push({ ts: this.add.tileSprite(0, 0, 8, 8, `bg-w${world}-${L.k}`).setScrollFactor(0).setDepth(-27 + i).setTint(tint), ...L, drift: 0 });
+    });
+    this.layoutBackground();
+  }
+
+  // Tuval/zoom değişince (döndürme dahil) arka plan boyutlarını ekrana göre yeniler.
+  layoutBackground() {
+    const bg = this.bg;
+    if (!bg) return;
+    const z = RES.gameZoom, vw = RES.devW / z, vh = RES.devH / z;
+    const cx = RES.devW / 2, cy = RES.devH / 2;
+    // Sabit (scrollFactor 0) nesneler zoom merkezine göre konumlanır: ekranın ortası = (devW/2, devH/2)
+    const bh = Math.ceil(vh / SKY_BANDS) + 1;
+    bg.bands.forEach((r, i) => {
+      r.setSize(Math.ceil(vw) + 4, bh);
+      r.setPosition(cx, cy - vh / 2 + i * (vh / SKY_BANDS) + bh / 2 - 0.5);
+    });
+    bg.layers.forEach((L) => { L.ts.setSize(Math.ceil(vw) + 4, Math.ceil(vh) + 4); L.ts.setPosition(cx, cy); });
+    bg.vw = vw; bg.vh = vh;
+    this.updateBackground();
+  }
+
+  // Kamera kaymasına göre katmanları kaydırır; konumlar cihaz pikselinin tam katına yuvarlanır (titreme/bulanıklık yok).
+  updateBackground() {
+    const bg = this.bg;
+    if (!bg || !bg.vw) return;
+    const cam = this.cameras.main, z = RES.gameZoom;
+    const left = cam.scrollX + (RES.devW / 2) * (1 - 1 / z), top = cam.scrollY + (RES.devH / 2) * (1 - 1 / z);
+    const maxS = Math.max(0, this.worldH - bg.vh);
+    const q = (v) => Math.round(v * z) / z;
+    const drift = this.time.now / 1000;
+    for (const L of bg.layers) {
+      L.ts.tilePositionX = q(left * L.fx + L.drift * drift) - 2;
+      L.ts.tilePositionY = q(L.row - L.frac * bg.vh + L.fy * (top - maxS)) - 2;
+    }
+    // Güneş: gün saatine göre soldan sağa, tepe noktası öğlen; kamera ile çok hafif kayar.
+    const t = bg.t, arc = Math.sin(Math.PI * (0.08 + 0.84 * t));
+    const sx = bg.vw * (0.14 + 0.72 * t) - left * 0.02, sy = bg.vh * (0.50 - 0.34 * arc);
+    bg.sun.setPosition(RES.devW / 2 - bg.vw / 2 + q(sx), RES.devH / 2 - bg.vh / 2 + q(sy));
   }
 
   buildTiles() {
@@ -439,15 +516,44 @@ export class Game extends Phaser.Scene {
     });
   }
 
+  // Kamera: kendi yumuşak takibimiz. Kaydırma değeri cihaz pikselinin tam katına yuvarlanır; sprite'lar
+  // yuvarlanmaz (roundPixels kapalı). Böylece oyuncu ile kamera arasındaki fark titremez, karolar arası çizgi oluşmaz.
   setupCamera() {
     const cam = this.cameras.main;
     this.applyZoom();
     cam.setBounds(0, 0, this.worldW, this.worldH);
-    cam.setRoundPixels(true);
+    cam.setRoundPixels(false);
     this.look = 24;
     this.camT = { x: this.player.cx + this.look, y: this.player.bottom - 24 };
-    cam.startFollow(this.camT, true, 0.15, 0.1);
-    cam.centerOn(this.camT.x, this.camT.y);
+    this.snapCamera();
+  }
+
+  // Kamerayı hedefe ışınlar (başlangıç, yeniden doğuş, yeniden boyutlandırma).
+  snapCamera() {
+    this.camX = this.cameras.main.clampX(this.camT.x - RES.devW / 2);
+    this.camY = this.cameras.main.clampY(this.camT.y - RES.devH / 2);
+    this.applyCamera();
+  }
+
+  // Hedefe doğru yumuşatma (eski startFollow lerp 0.15 / 0.1 @60 Hz). Fizik adımıyla aynı ritimde ilerler:
+  // oyuncu bu karede kaç adım attıysa kamera da o kadar adım atar, kare süresi dalgalansa da fark titremez.
+  followCamera() {
+    const cam = this.cameras.main;
+    const n = Math.min(4, this.physics.world.stepsLastFrame ?? 1);
+    for (let i = 0; i < n; i++) {
+      this.camX += (this.camT.x - RES.devW / 2 - this.camX) * 0.15;
+      this.camY += (this.camT.y - RES.devH / 2 - this.camY) * 0.1;
+    }
+    this.camX = cam.clampX(this.camX);
+    this.camY = cam.clampY(this.camY);
+    this.applyCamera();
+  }
+
+  applyCamera() {
+    const cam = this.cameras.main, z = RES.gameZoom;
+    const ox = (RES.devW / 2) * (1 - 1 / z), oy = (RES.devH / 2) * (1 - 1 / z);
+    cam.setScroll(Math.round((this.camX + ox) * z) / z - ox, Math.round((this.camY + oy) * z) / z - oy);
+    this.updateBackground();
   }
 
   // ---------- Döngü ----------
@@ -487,6 +593,7 @@ export class Game extends Phaser.Scene {
     const py = p.bottom - 24;
     if (p.onGround) this.camT.y = py;
     else this.camT.y = Phaser.Math.Clamp(this.camT.y, py - 40, py + 56);
+    this.followCamera();
   }
 
   handleFire(time) {
@@ -652,7 +759,7 @@ export class Game extends Phaser.Scene {
       this.look = 24;
       this.camT.x = r.x + this.look;
       this.camT.y = r.y - 24;
-      cam.centerOn(this.camT.x, this.camT.y);
+      this.snapCamera();
       if (this.chaser) { this.chaser.x = r.x - 10 * T; this.chaser.t = 0; }
       this.respawning = false;
       cam.fadeIn(180, 252, 223, 205);

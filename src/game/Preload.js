@@ -20,6 +20,9 @@ export class Preload extends Phaser.Scene {
     this.load.on('progress', (p) => { bar.width = 160 * p; });
 
     this.load.spritesheet('kenney', 'assets/kenney/tilemap_packed.png', { frameWidth: 16, frameHeight: 16 });
+    // Dünya arka plan katmanları (scripts/cizim-arkaplan.py): 6 dünya × {uzak, orta, yakın, bulut} + güneş
+    this.load.image('bg-sun', 'assets/bg/sun.png');
+    for (let w = 1; w <= 6; w++) for (const k of ['far', 'mid', 'near', 'cloud']) this.load.image(`bg-w${w}-${k}`, `assets/bg/w${w}-${k}.png`);
     const m = this.manifest;
     for (const s of m?.spritesheets || []) {
       if (!s?.key || !s.file || this.textures.exists(s.key)) continue;
