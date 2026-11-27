@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { buildTileTextures } from './tiles.js';
 import { setupAssets } from './assets.js';
+import { RES, fitUiCamera } from '../res.js';
 
 export class Preload extends Phaser.Scene {
   constructor() { super('Preload'); }
@@ -11,7 +12,8 @@ export class Preload extends Phaser.Scene {
   init(data) { this.manifest = data?.manifest || null; }
 
   preload() {
-    const { width: W, height: H } = this.scale;
+    fitUiCamera(this);
+    const W = RES.w, H = RES.h;
     const bar = this.add.rectangle(W / 2 - 80, H / 2, 0, 6, 0xb6d53c).setOrigin(0, 0.5);
     this.add.rectangle(W / 2, H / 2, 164, 10).setStrokeStyle(1, 0x434a5f);
     this.add.text(W / 2, H / 2 - 18, 'Yükleniyor…', { fontFamily: '"Pixelify Sans"', fontSize: '12px', color: '#434A5F' }).setOrigin(0.5);

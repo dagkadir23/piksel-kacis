@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { C, yazi, panel, ikon } from './ortak.js';
+import { RES, fitUiCamera } from '../res.js';
 
 // Her sahnenin üstünde paralel çalışır; bus 'toast' olayını gösterir: { text, icon }
 export class Toast extends Phaser.Scene {
@@ -8,15 +9,18 @@ export class Toast extends Phaser.Scene {
   create() {
     this.kuyruk = []; this.mesgul = false;
     const f = (t) => { this.kuyruk.push(t); this.sonraki(); };
+    fitUiCamera(this);
+    const r = () => fitUiCamera(this); // sahne kalıcı: yeniden başlamaz, yalnızca kamerayı oturtur
     bus.on('toast', f);
-    this.events.once('shutdown', () => bus.off('toast', f));
+    this.scale.on('resize', r);
+    this.events.once('shutdown', () => { bus.off('toast', f); this.scale.off('resize', r); });
   }
   sonraki() {
     if (this.mesgul || !this.kuyruk.length) return;
     this.mesgul = true;
     this.scene.bringToTop();
     const { text, icon } = this.kuyruk.shift();
-    const W = this.scale.width;
+    const W = RES.w;
     const c = this.add.container(W / 2, -34);
     const t = yazi(this, 0, 0, text, 12, C.white, { bold: true, wrap: Math.min(W - 80, 360) });
     const w = Math.max(160, t.width + 52), h = Math.max(26, t.height + 12);

@@ -5,6 +5,7 @@ import { getSave, getSetting } from '../meta/save.js';
 import { baslat } from '../meta/index.js';
 import { bolumSayisiKur } from '../meta/basarim.js';
 import { VIEW_H, MAX_LEVEL } from '../config.js';
+import { RES, fitUiCamera, mantiksal, surukleme } from '../res.js';
 
 export const H = VIEW_H;
 export const C = {
@@ -24,11 +25,13 @@ export const BOLUM_SAYISI = numaralar.length ? Math.max(...numaralar) : 5;
 export const bolumVar = (id) => (numaralar.length ? numaralar.includes(id) : id <= 5);
 bolumSayisiKur(BOLUM_SAYISI);
 
-// Her sahnenin başında çağrılır.
+// Her sahnenin başında çağrılır: kamerayı mantıksal alana oturtur, mantıksal genişliği (RES.w) döndürür.
+// Ekran boyutu değişirse sahne aynı verilerle yeniden kurulur.
 export function temel(s) {
   baslat();
-  const W = s.scale.width;
-  const f = () => { if (s.scale.width !== W && s.scene.isActive()) s.scene.restart(s.sys.settings.data); };
+  fitUiCamera(s);
+  const W = RES.w, key = RES.key;
+  const f = () => { if (RES.key !== key && s.scene.isActive()) s.scene.restart(s.sys.settings.data); };
   s.scale.on('resize', f);
   s.events.once('shutdown', () => s.scale.off('resize', f));
   s.input.topOnly = true;
@@ -41,10 +44,9 @@ export function yazi(s, x, y, text, size = 12, renk = C.text, o = {}) {
   size = Math.max(size, 12); // 270 px yükseklikli tuvalde daha küçük yazı okunmaz
   const t = s.add.text(x, y, text, {
     fontFamily: FONT, fontSize: size + 'px', color: hex(renk), fontStyle: o.bold ? 'bold' : 'normal',
-    align: o.align || 'center', wordWrap: o.wrap ? { width: o.wrap } : undefined, lineSpacing: o.satir ?? 2, resolution: 3,
-  });
+    align: o.align || 'center', wordWrap: o.wrap ? { width: o.wrap } : undefined, lineSpacing: o.satir ?? 2,
+  }); // çözünürlük: kamera zoom'u (src/res.js yaması) → doku pikseli = cihaz pikseli, keskin
   t.setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);
-  t.texture.setFilter(Phaser.Textures.FilterMode.LINEAR); // pixelArt modunda yazı dokusu bozulmasın
   return t;
 }
 export function panel(s, x, y, w, h, o = {}) {
@@ -131,7 +133,7 @@ export function dugme(s, x, y, w, h, label, onClick, o = {}) {
   c.on('pointerout', () => { if (basili) { basili = false; ciz(); } });
   c.on('pointerup', (p) => {
     if (!basili) return; basili = false; ciz();
-    if (p.getDistance() < 12 && acik && onClick) { vibre(10); onClick(c); }
+    if (surukleme(s, p) < 12 && acik && onClick) { vibre(10); onClick(c); }
   });
   c.setEnabled = (b) => { acik = b; ciz(); return c; };
   c.setLabel = (l) => { label = l; t.setText(l); yerle(); return c; };
@@ -212,14 +214,17 @@ export function kaydir(s, x, y, w, h) {
   const st = { y: 0, icH: h, vel: 0, down: false, sy: 0, moved: false };
   const clamp = (v) => Math.min(0, Math.max(-(Math.max(0, st.icH - h)), v));
   const uygula = (v) => { st.y = clamp(v); c.y = y + st.y; };
-  const inRect = (p) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
-  s.input.on('pointerdown', (p) => { if (inRect(p)) { st.down = true; st.sy = p.y; st.vel = 0; st.moved = false; } });
+  // İşaretçi tuval (cihaz) pikselinde gelir → mantıksal koordinata çevrilir
+  const lp = (p) => mantiksal(s, p.x, p.y);
+  const inRect = (p) => { const q = lp(p); return q.x >= x && q.x <= x + w && q.y >= y && q.y <= y + h; };
+  s.input.on('pointerdown', (p) => { if (inRect(p)) { st.down = true; st.sy = lp(p).y; st.vel = 0; st.moved = false; } });
   s.input.on('pointermove', (p) => {
     if (!st.down || !p.isDown) return;
-    const d = p.y - st.sy;
-    if (Math.abs(p.y - p.downY) > 6) st.moved = true;
+    const py = lp(p).y;
+    const d = py - st.sy;
+    if (Math.abs(py - mantiksal(s, p.downX, p.downY).y) > 6) st.moved = true;
     if (st.moved) { uygula(st.y + d); st.vel = d; }
-    st.sy = p.y;
+    st.sy = py;
   });
   const bit = () => { st.down = false; };
   s.input.on('pointerup', bit); s.input.on('pointerupoutside', bit);

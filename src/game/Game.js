@@ -11,6 +11,7 @@ import { TEX, frameCount, playerFrames, playLoop } from './assets.js';
 import { GROUND_KEY, KT, groundTileAt } from './tiles.js';
 import { getLevel, levelIds, nextLevelId } from './levels.js';
 import { Player, BODY_H } from './Player.js';
+import { RES } from '../res.js';
 
 const T = TILE;
 const DECO = { m: [30, 31], r: [32, 33], v: [34, 35], n: [36, 37] };
@@ -44,6 +45,7 @@ export class Game extends Phaser.Scene {
     this.doorInfo = null; this.chaser = null; this.chaserDist = 0;
 
     this.parseGrid(lv);
+    this.applyZoom();
     this.physics.world.setBounds(0, -T * 6, this.worldW, this.worldH + T * 12);
     this.physics.world.setBoundsCollision(true, true, false, false);
     this.buildBackground();
@@ -55,6 +57,9 @@ export class Game extends Phaser.Scene {
     this.createPlayer();
     this.createColliders();
     this.setupCamera();
+
+    this.scale.on('resize', this.applyZoom, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.applyZoom, this));
 
     this.hudScene = this.scene.get('Hud');
     this.scene.launch('Hud', { levelId: this.levelId });
@@ -77,12 +82,27 @@ export class Game extends Phaser.Scene {
     this.rng = new Phaser.Math.RandomDataGenerator([`lv${lv.id}`]);
   }
 
+  // Kamera: tam sayı zoom (1 sanat pikseli = tam sayı cihaz pikseli), dikeyde ≈12 karo görünür.
+  // Ekran döndürülünce sahne yeniden başlamaz; yalnızca boyut ve zoom güncellenir.
+  applyZoom() {
+    const cam = this.cameras.main;
+    cam.setViewport(0, 0, RES.devW, RES.devH);
+    cam.setZoom(RES.gameZoom);
+  }
+
+  // Kamera sarsıntısı: güç, eski 270 px'lik görünüme göre verilir; zoom/tuval boyutundan bağımsız dünya pikseline çevrilir.
+  shake(ms, amt) {
+    const cam = this.cameras.main;
+    const px = amt * 400; // dünya pikseli
+    cam.shake(ms, px / (cam.width * cam.zoom));
+  }
+
   buildBackground() {
-    const cam = this.scale;
+    const viewW = RES.devW / RES.gameZoom;
     const n = Math.ceil(this.worldW / 110) + 4;
     for (let i = 0; i < n; i++) {
       const sf = 0.15 + this.rng.frac() * 0.25;
-      const x = this.rng.frac() * ((this.worldW - cam.width) * sf + cam.width);
+      const x = this.rng.frac() * ((this.worldW - viewW) * sf + viewW);
       const y = 10 + this.rng.frac() * this.worldH * 0.42;
       this.add.image(Math.round(x), Math.round(y), KT, this.rng.pick(CLOUDS)).setScrollFactor(sf, sf).setDepth(-10);
     }
@@ -338,10 +358,11 @@ export class Game extends Phaser.Scene {
     const x = o.x * T + 8, bot = (o.y + 1) * T;
     this.add.sprite(x, bot, TEX.sign).setOrigin(0.5, 1).setDepth(1);
     if (o.text) {
-      this.add.text(x, bot - 17, String(o.text), {
+      // Tabelanın biraz üstünde: alttaki dokunmatik butonların arkasında kalmasın
+      this.add.text(x, bot - 21, String(o.text), {
         fontFamily: FONT, fontSize: '10px', color: '#434A5F', backgroundColor: '#FFEFE3',
         padding: { x: 3, y: 1 }, align: 'center', wordWrap: { width: 120 },
-      }).setOrigin(0.5, 1).setDepth(6).setResolution(2);
+      }).setOrigin(0.5, 1).setDepth(6);
     }
   }
 
@@ -416,6 +437,7 @@ export class Game extends Phaser.Scene {
 
   setupCamera() {
     const cam = this.cameras.main;
+    this.applyZoom();
     cam.setBounds(0, 0, this.worldW, this.worldH);
     cam.setRoundPixels(true);
     this.look = 24;
@@ -457,7 +479,10 @@ export class Game extends Phaser.Scene {
     const want = Math.abs(vx) > 20 ? Math.sign(vx) * 44 : p.facing * 24;
     this.look += (want - this.look) * Math.min(1, dt * 3);
     this.camT.x = p.cx + this.look;
-    this.camT.y = p.bottom - 24;
+    // Dikey takip: yerdeyken ayak hizası; havadayken küçük zıplamalarda kamera oynamasın, sınırı aşınca izlesin
+    const py = p.bottom - 24;
+    if (p.onGround) this.camT.y = py;
+    else this.camT.y = Phaser.Math.Clamp(this.camT.y, py - 40, py + 56);
   }
 
   handleFire(time) {
@@ -508,13 +533,14 @@ export class Game extends Phaser.Scene {
     for (const b of this.bullets.getChildren()) {
       if (!b.active) continue;
       b.life -= delta;
-      if (b.life <= 0 || b.x < cam.scrollX - 16 || b.x > cam.scrollX + cam.width + 16) b.disableBody(true, true);
+      const v = cam.worldView;
+      if (b.life <= 0 || b.x < v.x - 16 || b.x > v.right + 16) b.disableBody(true, true);
     }
   }
 
   updateEnemies(time, dt) {
     const cam = this.cameras.main;
-    const L = cam.scrollX - 120, R = cam.scrollX + cam.width + 120;
+    const L = cam.worldView.x - 120, R = cam.worldView.right + 120;
     const t = time / 1000;
     for (const e of this.enemies.getChildren()) {
       if (!e.active || e.dead) continue;
@@ -583,7 +609,7 @@ export class Game extends Phaser.Scene {
     this.damageTaken++;
     sfx('hurt');
     buzz(true);
-    this.cameras.main.shake(180, 0.012);
+    this.shake(180, 0.012);
     if (this.lives <= 0) { this.fail('dead'); return; }
     const dir = p.cx < fromX ? -1 : 1;
     p.b.setVelocity(dir * 170, -200);
@@ -606,7 +632,7 @@ export class Game extends Phaser.Scene {
     p.frozen = true;
     p.b.setVelocity(0, 0);
     p.b.enable = false;
-    if (reason !== 'fell') { this.puff.explode(10, p.cx, p.bottom - 6); this.cameras.main.shake(150, 0.01); }
+    if (reason !== 'fell') { this.puff.explode(10, p.cx, p.bottom - 6); this.shake(150, 0.01); }
     p.sprite.setVisible(false);
     const cam = this.cameras.main;
     this.time.delayedCall(220, () => cam.fadeOut(140, 252, 223, 205));
@@ -621,7 +647,8 @@ export class Game extends Phaser.Scene {
       p.sprite.setVisible(true);
       this.look = 24;
       this.camT.x = r.x + this.look;
-      cam.centerOn(this.camT.x, r.y - 24);
+      this.camT.y = r.y - 24;
+      cam.centerOn(this.camT.x, this.camT.y);
       if (this.chaser) { this.chaser.x = r.x - 10 * T; this.chaser.t = 0; }
       this.respawning = false;
       cam.fadeIn(180, 252, 223, 205);
@@ -854,8 +881,9 @@ export class Game extends Phaser.Scene {
     const cam = this.cameras.main;
     c.t += dt * 1000;
     if (c.t >= c.delay) c.x += c.speed * dt;
-    c.x = Math.max(c.x, cam.scrollX - 70);
-    c.sprite.setPosition(Math.round(c.x), Math.round(cam.scrollY + cam.height * 0.52 + Math.sin(c.t / 180) * 3));
+    const v = cam.worldView;
+    c.x = Math.max(c.x, v.x - 70);
+    c.sprite.setPosition(Math.round(c.x), Math.round(v.y + v.height * 0.52 + Math.sin(c.t / 180) * 3));
     this.chaserDist = (this.player.b.x - c.x) / T;
     if (this.player.b.x < c.x - 10) this.fail('caught');
   }

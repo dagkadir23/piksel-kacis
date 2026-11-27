@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { ctl, resetCtl } from './input.js';
 import { unlockAudio, sfx } from './sfx.js';
 import { TEX } from './assets.js';
+import { RES, fitUiCamera, mantiksal } from '../res.js';
 
 const FONT = '"Pixelify Sans"';
 const DARK = 0x434a5f, DARK_S = '#434A5F', RED_S = '#DC3439';
@@ -17,7 +18,9 @@ export class Hud extends Phaser.Scene {
 
   create() {
     this.g = this.scene.get('Game');
-    this.W = this.scale.width; this.H = this.scale.height;
+    // Tuval cihaz pikselinde; Hud mantıksal RES.w × RES.h alanında çizilir (kamera zoom'u ile oturur)
+    fitUiCamera(this);
+    this.W = RES.w; this.H = RES.h; this.resKey = RES.key;
     this.paused = false;
     this.zones = new Map();
     this.pressed = { left: false, right: false, jump: false, fire: false };
@@ -142,7 +145,8 @@ export class Hud extends Phaser.Scene {
 
   onPointerDown(p) {
     unlockAudio();
-    const z = this.zoneOf(p.x, p.y);
+    const q = mantiksal(this, p.x, p.y);
+    const z = this.zoneOf(q.x, q.y);
     this.zones.set(p.id, z);
     const now = this.game.loop.time;
     if (z === 'jump') ctl.jumpAt = now;
@@ -173,7 +177,8 @@ export class Hud extends Phaser.Scene {
     const now = this.game.loop.time;
     for (const p of this.input.manager.pointers) {
       if (!p.isDown) { this.zones.delete(p.id); continue; }
-      const z = this.zoneOf(p.x, p.y);
+      const q = mantiksal(this, p.x, p.y); // çoklu dokunuş: her parmak mantıksal koordinata
+      const z = this.zoneOf(q.x, q.y);
       const prev = this.zones.get(p.id);
       if (z !== prev) {
         // Parmak kayarak zıpla/ateş bölgesine girdiyse yeni basış say
@@ -269,6 +274,7 @@ export class Hud extends Phaser.Scene {
   onHidden() { this.openPause(); }
 
   onResize() {
+    if (RES.key === this.resKey || !this.sys.isActive()) return;
     this.scene.restart({ ...this.initData, noIntro: true });
   }
 

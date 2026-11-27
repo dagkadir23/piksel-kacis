@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { C, H, temel, yazi, panel, dugme, baslik, ikon, kaydir, engel, sure, BOLUM_SAYISI, bolumVar } from './ortak.js';
 import { getSave, isLevelUnlocked, enYuksekAcik } from '../meta/save.js';
+import { surukleme } from '../res.js';
 
 const PER = 25, DUNYA = 6;
 let sonDunya = 0;
@@ -72,7 +73,7 @@ export class LevelSelect extends Phaser.Scene {
       let dx = 0;
       z.on('pointerdown', (p) => { dx = p.y; });
       z.on('pointerup', (p) => {
-        if (p.getDistance() > 12) return;
+        if (surukleme(this, p) > 12) return;
         if (acik) this.scene.start('Game', { levelId: id });
         else if (var_) this.uyari('Önce önceki bölümü bitir');
         else this.uyari('Bu bölüm yakında geliyor');
