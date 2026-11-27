@@ -1,4 +1,4 @@
-// Piksel Kaçış - Expo kabuğu ayarları (TEK YER).
+// Zıpzıp Macera - Expo kabuğu ayarları (TEK YER).
 // Gerçek yayına çıkarken yalnızca bu dosyadaki değerleri doldurun:
 //  1) AdMob konsolunda (admob.google.com) uygulamayı ekleyin; "Uygulama kimliği" (ca-app-pub-XXXX~YYYY)
 //     -> androidAppId. Reklam birimlerini oluşturun (Ödüllü, Geçiş): kimlikleri (ca-app-pub-XXXX/ZZZZ)

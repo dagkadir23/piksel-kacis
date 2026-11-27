@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Piksel Kaçış",
+    "name": "Zıpzıp Macera",
     "slug": "piksel-kacis",
-    "version": "0.3.0",
+    "version": "1.0.0",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.ziat.pikselkacis.expo",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#FCDFCD",
         "foregroundImage": "./assets/adaptive-foreground.png"

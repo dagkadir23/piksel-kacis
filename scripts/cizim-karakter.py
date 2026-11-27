@@ -1,4 +1,4 @@
-# Piksel Kaçış — yeni karakterler. Çalıştır: python scripts/cizim-karakter.py
+# Zıpzıp Macera — yeni karakterler. Çalıştır: python scripts/cizim-karakter.py
 # Mevcut oyuncu sprite'ı (player-blue) ile AYNI düzen: 5 kare 16x16 (0 dur, 1 koş/zıpla, 2 dur, 3 silahsız dur, 4 silahsız adım).
 # Yöntem: mavi sprite'ın gövdesi karakter paletine boyanır, baş bölgesi (kulak/yüz) karaktere özel çizilir,
 # silah (kare 0-2) ve ayaklar korunur. Çıktı: public/assets/extra/player-<id>.png + manifest.json girdisi.

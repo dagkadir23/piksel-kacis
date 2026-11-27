@@ -1,4 +1,4 @@
-# Piksel Kaçış sunucusu — kurulum (AlmaLinux 9, nginx + PHP-FPM)
+# Zıpzıp Macera sunucusu — kurulum (AlmaLinux 9, nginx + PHP-FPM)
 
 Alan adı yer tutucu: `piksel.ziatstudio.com` (DNS henüz yok). API taban adresi: `https://piksel.ziatstudio.com/api`.
 Gereksinim: PHP 8.1+ (Remi), uzantılar `pdo_sqlite`, `mbstring`. Composer yok.

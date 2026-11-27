@@ -1,4 +1,4 @@
-# Piksel Kaçış — dünya arka plan katmanları. Çalıştır: python scripts/cizim-arkaplan.py
+# Zıpzıp Macera — dünya arka plan katmanları. Çalıştır: python scripts/cizim-arkaplan.py
 # Çıktı: public/assets/bg/w{1-6}-{far,mid,near,cloud}.png + sun.png (512x512, yatay döşenir).
 # Katmanlar GRİ MASKE olarak çizilir (255 = ana renk, daha koyu gri = aynı tonun ayrıntısı, saydam = boşluk).
 # Oyun her katmanı dünya + günün saatine göre renklendirir (Game.js buildBackground → setTint), böylece

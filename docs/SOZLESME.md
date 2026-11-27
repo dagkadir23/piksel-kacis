@@ -1,4 +1,4 @@
-# Piksel Kaçış — Ajanlar Arası Sözleşme
+# Zıpzıp Macera — Ajanlar Arası Sözleşme
 
 Yatay (landscape) mobil 2D platform oyunu. Phaser 3.90 + Vite 6 + Capacitor 6 (JDK 17, `npm run apk`).
 Görsel: Kenney "Pixel Line Platformer" (CC0, 16px, `public/assets/kenney/tilemap_packed.png`, 10×6 karo).

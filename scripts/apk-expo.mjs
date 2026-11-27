@@ -1,4 +1,4 @@
-// Expo sürümü APK: vite build -> tek-dosya -> expo prebuild -> gradlew assembleRelease -> apk/PikselKacis-expo[-demo]-v<surum>.apk
+// Expo sürümü APK: vite build -> tek-dosya -> expo prebuild -> gradlew assembleRelease -> apk/ZipzipMacera-expo[-demo]-v<surum>.apk
 // Kullanım: npm run apk:expo  |  npm run apk:expo:demo
 import { execSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -57,6 +57,6 @@ calistir(`"${resolve('expo', 'android', 'gradlew.bat')}" assembleRelease`, 'expo
 const kaynak = join('expo', 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 if (!existsSync(kaynak)) throw new Error('APK bulunamadı: ' + kaynak);
 mkdirSync('apk', { recursive: true });
-const hedef = join('apk', `PikselKacis-expo-${demo ? 'demo-' : ''}v${expoSurum}.apk`);
+const hedef = join('apk', `ZipzipMacera-expo-${demo ? 'demo-' : ''}v${expoSurum}.apk`);
 copyFileSync(kaynak, hedef);
 console.log(`APK hazır: ${hedef} (${(statSync(hedef).size / 1048576).toFixed(1)} MB) [oyun sürümü ${surum}]`);

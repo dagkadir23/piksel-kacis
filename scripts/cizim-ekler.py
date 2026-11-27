@@ -1,4 +1,4 @@
-# Piksel Kaçış — ek çizimler (Kenney paletiyle). Çalıştır: python scripts/cizim-ekler.py
+# Zıpzıp Macera — ek çizimler (Kenney paletiyle). Çalıştır: python scripts/cizim-ekler.py
 import json, os
 from PIL import Image, ImageDraw
 

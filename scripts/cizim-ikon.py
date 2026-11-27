@@ -29,10 +29,10 @@ from PIL import ImageDraw
 ImageDraw.Draw(maske).ellipse((0, 0, 1023, 1023), fill=255)
 for d, (l, a) in dens.items():
     dr = os.path.join(RES, f'mipmap-{d}')
-    tam.resize((l, l), Image.NEAREST).save(os.path.join(dr, 'ic_launcher.png'))
+    tam.resize((l, l), Image.LANCZOS).save(os.path.join(dr, 'ic_launcher.png'))  # 32 px sanat → 1024 (en yakın) → alan ortalamasıyla küçült: bulanık değil, düzgün
     r = tam.copy(); r.putalpha(maske); r.resize((l, l), Image.LANCZOS).save(os.path.join(dr, 'ic_launcher_round.png'))
     f = Image.new('RGBA', (a, a), (0, 0, 0, 0)); s = round(a * 0.62)
-    f.alpha_composite(on.resize((s, s), Image.NEAREST), ((a - s) // 2, (a - s) // 2))
+    f.alpha_composite(buyut(on, 1024).resize((s, s), Image.LANCZOS), ((a - s) // 2, (a - s) // 2))
     f.save(os.path.join(dr, 'ic_launcher_foreground.png'))
 open(os.path.join(RES, 'values/ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FCDFCD</color>\n</resources>\n')
 for f in ['drawable/ic_launcher_background.xml', 'drawable-v24/ic_launcher_foreground.xml']:
@@ -41,5 +41,14 @@ for f in ['drawable/ic_launcher_background.xml', 'drawable-v24/ic_launcher_foreg
 for f in glob.glob(os.path.join(RES, 'drawable*', 'splash.png')):
     w, h = Image.open(f).size; s = int(min(w, h) * 0.35) // 32 * 32
     sp = Image.new('RGBA', (w, h), BG); sp.alpha_composite(buyut(on, s), ((w - s) // 2, (h - s) // 2)); sp.convert('RGB').save(f)
-tam.resize((256, 256), Image.NEAREST).save('docs/ikon.png')
+tam.save('docs/ikon.png')  # 1024 px, piksel sanatı en yakın komşuyla büyütüldü
+# Expo varlıkları (expo/assets): ikon, uyarlanabilir ön plan, açılış görseli — hepsi 1024 px
+EX = 'expo/assets'
+if os.path.isdir(EX):
+    tam.convert('RGB').save(os.path.join(EX, 'icon.png'))
+    big = buyut(on, 1024)
+    f = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0)); s = 672  # 32 px × 21: tam sayı katı, güvenli bölgeye sığar
+    f.alpha_composite(buyut(on, s), ((1024 - s) // 2, (1024 - s) // 2)); f.save(os.path.join(EX, 'adaptive-foreground.png'))
+    big.save(os.path.join(EX, 'splash-icon.png'))
+    tam.resize((48, 48), Image.LANCZOS).save(os.path.join(EX, 'favicon.png'))
 print('ikonlar tamam')

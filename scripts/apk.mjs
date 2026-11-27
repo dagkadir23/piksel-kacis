@@ -1,4 +1,4 @@
-// vite build -> cap sync -> gradlew assembleDebug -> apk/PikselKacis-v<surum>.apk
+// vite build -> cap sync -> gradlew assembleDebug -> apk/ZipzipMacera-v<surum>.apk
 import { execSync } from 'node:child_process';
 import { writeFileSync, copyFileSync, mkdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,6 +16,6 @@ calistir(`"${resolve("android", "gradlew.bat")}" assembleDebug`, "android");
 const kaynak = join('android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 if (!existsSync(kaynak)) throw new Error('APK bulunamadı: ' + kaynak);
 mkdirSync('apk', { recursive: true });
-const hedef = join('apk', `PikselKacis-${demo ? 'demo-' : ''}v${surum}.apk`);
+const hedef = join('apk', `ZipzipMacera-${demo ? 'demo-' : ''}v${surum}.apk`);
 copyFileSync(kaynak, hedef);
 console.log(`APK hazır: ${hedef} (${(statSync(hedef).size / 1048576).toFixed(1)} MB)`);

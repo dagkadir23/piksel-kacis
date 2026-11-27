@@ -25,7 +25,7 @@ export const ADLAR = [
   // Dünya 6: hepsinin karışımı
   ['Büyük Yolculuk', 'Dört Mevsim', 'Karışık Rüya', 'Işık Kapısı', 'Gölge Kovalar', 'Gece Yürüyüşü', 'Yıldız Tozu', 'Aynalı Salon', 'Kayıp Şehir', 'Karanlık Koşu',
     'Eski Harabe', 'Zamanın Ötesi', 'Ters Rüzgâr', 'Sınırın Ucu', 'Son Kovalamaca', 'Efsane Yolu', 'Kaçışın Sırrı', 'Kıyamet Köprüsü', 'Altın Çağ', 'Yıkık Kule',
-    'Son Eşik', 'Parlayan Kapı', 'Kader Çizgisi', 'Zirvenin Ötesi', 'Piksel Kaçış'],
+    'Son Eşik', 'Parlayan Kapı', 'Kader Çizgisi', 'Zirvenin Ötesi', 'Zıpzıp Macera'],
 ];
 
 // Genel dünya ipuçları (kalıp bazlı ipuçları üreticide)

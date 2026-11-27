@@ -1,4 +1,4 @@
-// Piksel Kaçış - Expo sarmalayıcı: Phaser oyunu (tek dosya oyun.html) tam ekran WebView'de çalışır.
+// Zıpzıp Macera - Expo sarmalayıcı: Phaser oyunu (tek dosya oyun.html) tam ekran WebView'de çalışır.
 // Geliştirme: EXPO_PUBLIC_OYUN_URL=http://<LAN-IP>:5173 (ya da app.json extra.devUrl) ile Vite dev sunucusuna bağlanır.
 import React, { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';

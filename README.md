@@ -1,4 +1,6 @@
-# Piksel Kaçış
+# Zıpzıp Macera
+
+(Klasör/depo adı `piksel-kacis` kalır; paket kimlikleri `com.ziat.pikselkacis[.expo]`.)
 
 Yatay mobil 2D platform oyunu (Phaser 3 + Vite + Capacitor 6). Görseller: Kenney Pixel Line Platformer (CC0).
 
