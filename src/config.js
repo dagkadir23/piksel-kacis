@@ -39,3 +39,6 @@ export const SAVE_KEY = 'pikselkacis.save.v1';
 
 // Demo derlemesi: VITE_MAX_LEVEL=5 ile yalnızca ilk N bölüm pakete girer (npm run build:demo).
 export const MAX_LEVEL = Number(import.meta.env?.VITE_MAX_LEVEL) || Infinity;
+
+// Oyun sürümü (package.json; vite.config.js define ile gömülür)
+export const SURUM = typeof __SURUM__ !== 'undefined' ? __SURUM__ : 'dev';

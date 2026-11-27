@@ -1034,6 +1034,13 @@ export class Game extends Phaser.Scene {
     }
     const r = this.rakip;
     if (!r) return;
+    // Hayaletin koşusu bitince yerinde donup kalmasın: yavaşça solup kaybolur
+    if (r.solus) { if (r.spr?.active) r.etiket.setPosition(Math.round(r.spr.x), Math.round(r.spr.y) - 24); return; }
+    if (this.timeMs > r.h.n * ORNEK_MS + 150) {
+      r.solus = true;
+      this.tweens.add({ targets: [r.spr, r.etiket], alpha: 0, duration: 1400, ease: 'Sine.easeIn', onComplete: () => { r.spr.destroy(); r.etiket.destroy(); } });
+      return;
+    }
     const o = ornekAl(r.h, this.timeMs, r.o);
     r.spr.setPosition(Math.round(o.x), Math.round(o.y)).setFlipX(o.yon < 0).setFrame(r.f.f[Math.min(4, o.kare)] ?? r.f.f[3]);
     r.etiket.setPosition(Math.round(o.x), Math.round(o.y) - 24);
