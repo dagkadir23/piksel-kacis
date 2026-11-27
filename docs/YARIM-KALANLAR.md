@@ -19,6 +19,8 @@ Durum: ✅ bitti · 🔄 ajanda · ⏳ sırada · ⛔ yapılmayacak
 | 13 | Tüm testler | ⏳ | build, meta testleri, levels:check, sunucu test.mjs, Playwright duman testi |
 | 14 | APK'lar | ⏳ | Capacitor tam + demo, Expo tam + demo → `apk/` |
 | 15 | GitHub'a push | sürekli | ana oturum, her ajan raporundan sonra |
+| 17 | Oyunun adı **Zıpzıp Macera** olacak, son hali **v1.0.0** | ⏳ | en sonda: uygulama adı (Capacitor+Expo), menü/açılış başlığı, index.html title, README, APK adları `ZipzipMacera-v1.0.0*.apk`, versionCode/versionName. Paket kimlikleri (com.ziat.pikselkacis[.expo]) ve kayıt anahtarı DEĞİŞMEZ (eski kayıtlar ve kurulu demo bozulmasın). Klasör/repo adı aynı kalır. |
+| 18 | v1.0.0'ı yayınla | ⏳ | GitHub (özel depo) sürümü `v1.0.0` + APK'lar ekli. Play Store hesabı yok → mağazaya yükleme sonra. |
 | 16 | Bilgisayarı kapat | ⏳ | en son, her şey push edildikten sonra |
 
 ## Sonraya kalanlar (kullanıcı onayı gerekir)
