@@ -7,9 +7,9 @@ export class Boot extends Phaser.Scene {
   create() {
     const fonts = document.fonts
       ? Promise.all([
-        document.fonts.load('16px "Pixelify Sans"'),
-        document.fonts.load('700 16px "Pixelify Sans"'),
-        document.fonts.load('16px "Pixelify Sans"', 'ğüşıöçĞÜŞİÖÇ'),
+        document.fonts.load('16px "Tiny5"'),
+        document.fonts.load('16px "Tiny5"'),
+        document.fonts.load('16px "Tiny5"', 'ğüşıöçĞÜŞİÖÇ'),
       ]).catch(() => {})
       : Promise.resolve();
     const timeout = new Promise((r) => setTimeout(r, 2500));

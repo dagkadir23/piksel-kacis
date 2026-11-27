@@ -1,10 +1,8 @@
 // Giriş noktası. Sahne listesi docs/SOZLESME.md §2'deki sahne anahtarlarıyla eşleşir.
 // Tuval cihaz pikselinde (src/res.js); sahneler mantıksal koordinatı kamera zoom'u ile ekrana oturtur.
 import Phaser from 'phaser';
-import '@fontsource/pixelify-sans/latin-ext-400.css';
-import '@fontsource/pixelify-sans/latin-ext-700.css';
-import '@fontsource/pixelify-sans/latin-400.css';
-import '@fontsource/pixelify-sans/latin-700.css';
+import '@fontsource/tiny5/latin-ext-400.css';
+import '@fontsource/tiny5/latin-400.css';
 import { RES, resHesapla } from './res.js';
 import { gameScenes } from './game/index.js';
 import { metaScenes } from './ui/index.js';

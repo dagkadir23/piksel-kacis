@@ -13,7 +13,7 @@ export const C = {
   green: 0xA8D84E, greenD: 0x86B534, red: 0xE8513F, redD: 0xB93A2B, blue: 0x3FB8E8, blueD: 0x2A93BF,
   gold: 0xFDBB1E, goldD: 0xD79612, grey: 0xD8C4B8, greyD: 0xBFA99B,
 };
-export const FONT = '"Pixelify Sans", sans-serif';
+export const FONT = '"Tiny5", sans-serif';
 export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 export const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
 export const sure = (ms) => { const t = Math.round(ms / 100) / 10; const m = Math.floor(t / 60); const s = (t - m * 60).toFixed(1); return m ? `${m}:${s.padStart(4, '0')}` : `${s} sn`; };
@@ -43,7 +43,7 @@ export const vibre = (ms = 15) => { if (getSetting('haptics')) try { navigator.v
 export function yazi(s, x, y, text, size = 12, renk = C.text, o = {}) {
   size = Math.max(size, 12); // 270 px yükseklikli tuvalde daha küçük yazı okunmaz
   const t = s.add.text(x, y, text, {
-    fontFamily: FONT, fontSize: size + 'px', color: hex(renk), fontStyle: o.bold ? 'bold' : 'normal',
+    fontFamily: FONT, fontSize: size + 'px', color: hex(renk), fontStyle: 'normal',
     align: o.align || 'center', wordWrap: o.wrap ? { width: o.wrap } : undefined, lineSpacing: o.satir ?? 2,
   }); // çözünürlük: kamera zoom'u (src/res.js yaması) → doku pikseli = cihaz pikseli, keskin
   t.setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);

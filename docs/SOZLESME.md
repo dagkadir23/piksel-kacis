@@ -3,7 +3,7 @@
 Yatay (landscape) mobil 2D platform oyunu. Phaser 3.90 + Vite 6 + Capacitor 6 (JDK 17, `npm run apk`).
 Görsel: Kenney "Pixel Line Platformer" (CC0, 16px, `public/assets/kenney/tilemap_packed.png`, 10×6 karo).
 Karo numaraları: `docs/karo-numaralari.png`. Örnek görünüm: `docs/kenney-sample.png`.
-Arka plan rengi `#FCDFCD`. UI yazı tipi: `"Pixelify Sans"` (Türkçe karakter destekli). Tüm oyuncuya görünen metin TÜRKÇE.
+Arka plan rengi `#FCDFCD`. UI yazı tipi: `"Tiny5"` (Türkçe karakter destekli). Tüm oyuncuya görünen metin TÜRKÇE.
 Tasarım: sade, temiz piksel; gradient/neon/parlama efekti yok.
 
 ## 1. Dosya sahipliği (paralel çalışma kuralı)

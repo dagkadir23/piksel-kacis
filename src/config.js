@@ -8,7 +8,7 @@ export const LEVEL_ROWS = 17;         // seviye yüksekliği (karo)
 export const PHYS = {
   gravity: 900,
   runSpeed: 130,
-  jumpVel: 300,
+  jumpVel: 320,       // ölçülen tek zıplama ≈ 3.3 karo (300 iken 47px kalıyordu, 3 karoluk duvar aşılamıyordu)
   doubleJumpVel: 260,
   coyoteMs: 90,
   jumpBufferMs: 110,

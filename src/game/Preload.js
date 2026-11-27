@@ -16,7 +16,7 @@ export class Preload extends Phaser.Scene {
     const W = RES.w, H = RES.h;
     const bar = this.add.rectangle(W / 2 - 80, H / 2, 0, 6, 0xb6d53c).setOrigin(0, 0.5);
     this.add.rectangle(W / 2, H / 2, 164, 10).setStrokeStyle(1, 0x434a5f);
-    this.add.text(W / 2, H / 2 - 18, 'Yükleniyor…', { fontFamily: '"Pixelify Sans"', fontSize: '12px', color: '#434A5F' }).setOrigin(0.5);
+    this.add.text(W / 2, H / 2 - 18, 'Yükleniyor…', { fontFamily: '"Tiny5"', fontSize: '12px', color: '#434A5F' }).setOrigin(0.5);
     this.load.on('progress', (p) => { bar.width = 160 * p; });
 
     this.load.spritesheet('kenney', 'assets/kenney/tilemap_packed.png', { frameWidth: 16, frameHeight: 16 });

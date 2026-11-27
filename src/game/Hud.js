@@ -6,9 +6,9 @@ import { unlockAudio, sfx } from './sfx.js';
 import { TEX } from './assets.js';
 import { RES, fitUiCamera, mantiksal } from '../res.js';
 
-const FONT = '"Pixelify Sans"';
+const FONT = '"Tiny5"';
 const DARK = 0x434a5f, DARK_S = '#434A5F', RED_S = '#DC3439';
-const TXT = (size, color = DARK_S, bold = false) => ({ fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: bold ? 'bold' : 'normal' });
+const TXT = (size, color = DARK_S, bold = false) => ({ fontFamily: FONT, fontSize: `${size}px`, color, fontStyle: 'normal' });
 const fmt = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 export class Hud extends Phaser.Scene {
@@ -73,6 +73,9 @@ export class Hud extends Phaser.Scene {
     // Kapı geri sayımı
     this.doorBar = this.add.graphics().setVisible(false);
     this.doorText = this.add.text(W / 2, 50, '', TXT(10, DARK_S, true)).setOrigin(0.5, 0.5).setVisible(false);
+    // Tabela ipucu: üst ortada, kovalama/kapı çubuklarının altında
+    this.signText = this.add.text(W / 2, 80, '', { ...TXT(12, DARK_S), backgroundColor: '#FFEFE3', padding: { x: 6, y: 3 }, align: 'center', wordWrap: { width: W * 0.6 } })
+      .setOrigin(0.5, 0.5).setVisible(false);
   }
 
   // ---------- Dokunmatik butonlar ----------
@@ -329,6 +332,15 @@ export class Hud extends Phaser.Scene {
     } else if (this.doorBar.visible) {
       this.doorBar.setVisible(false);
       this.doorText.setVisible(false);
+    }
+
+    // Tabela ipucu
+    const st = g.signText;
+    if (L.st !== st) {
+      L.st = st;
+      if (st) this.signText.setText(st).setVisible(true).setAlpha(0).setScale(0.9);
+      if (st) this.tweens.add({ targets: this.signText, alpha: 1, scale: 1, duration: 140 });
+      else this.signText.setVisible(false);
     }
   }
 }

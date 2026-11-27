@@ -20,7 +20,7 @@ const ENEMY = { g: 'grub', b: 'bee', f: 'fly' };
 const ENEMY_FRAME = { grub: 55, bee: 51, fly: 53 };
 const SPRING_VEL = 480, STOMP_VEL = 250, STOMP_VEL_HELD = 330;
 const BULLET_SPEED = 330, FIRE_CD = 250, CRATE_COINS = 3;
-const FONT = '"Pixelify Sans"';
+const FONT = '"Tiny5"';
 
 export class Game extends Phaser.Scene {
   constructor() { super('Game'); }
@@ -357,13 +357,17 @@ export class Game extends Phaser.Scene {
   makeSign(o) {
     const x = o.x * T + 8, bot = (o.y + 1) * T;
     this.add.sprite(x, bot, TEX.sign).setOrigin(0.5, 1).setDepth(1);
-    if (o.text) {
-      // Tabelanın biraz üstünde: alttaki dokunmatik butonların arkasında kalmasın
-      this.add.text(x, bot - 21, String(o.text), {
-        fontFamily: FONT, fontSize: '10px', color: '#434A5F', backgroundColor: '#FFEFE3',
-        padding: { x: 3, y: 1 }, align: 'center', wordWrap: { width: 120 },
-      }).setOrigin(0.5, 1).setDepth(6);
-    }
+    // Yazı dünyada değil HUD'da gösterilir (alttaki dokunmatik butonların arkasında kalmasın):
+    // oyuncu tabelaya ~4 karo yaklaşınca üstte belirir.
+    if (o.text) (this.signs ||= []).push({ x, text: String(o.text) });
+  }
+
+  // HUD'un okuduğu: yakındaki tabelanın yazısı (yoksa null)
+  get signText() {
+    if (!this.signs || !this.player) return null;
+    const px = this.player.cx;
+    for (const sg of this.signs) if (Math.abs(sg.x - px) < 4 * T) return sg.text;
+    return null;
   }
 
   makeChaser(o) {
@@ -883,7 +887,8 @@ export class Game extends Phaser.Scene {
     if (c.t >= c.delay) c.x += c.speed * dt;
     const v = cam.worldView;
     c.x = Math.max(c.x, v.x - 70);
-    c.sprite.setPosition(Math.round(c.x), Math.round(v.y + v.height * 0.52 + Math.sin(c.t / 180) * 3));
+    // Görsel: canavar gerideyken bile ekranın solundan bir parçası hep görünsün (baskı hissi); tehlike çizgisi c.x
+    c.sprite.setPosition(Math.round(Math.max(c.x, v.x + 30)), Math.round(v.y + v.height * 0.52 + Math.sin(c.t / 180) * 3));
     this.chaserDist = (this.player.b.x - c.x) / T;
     if (this.player.b.x < c.x - 10) this.fail('caught');
   }
