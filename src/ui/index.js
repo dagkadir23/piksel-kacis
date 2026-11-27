@@ -1,2 +1,16 @@
-// Ajan B dolduracak: export const metaScenes = [Menu, LevelSelect, Result, ...];
-export const metaScenes = [];
+import { Menu } from './Menu.js';
+import { LevelSelect } from './LevelSelect.js';
+import { Result } from './Result.js';
+import { Quests } from './Quests.js';
+import { Shop } from './Shop.js';
+import { Daily } from './Daily.js';
+import { Chest } from './Chest.js';
+import { Achievements } from './Achievements.js';
+import { Settings } from './Settings.js';
+import { Toast } from './Toast.js';
+import { baslat } from '../meta/index.js';
+
+baslat(); // bus dinleyicilerini en başta kur (oyun doğrudan başlasa da görevler/ödüller işlensin)
+
+// Menu ilk sırada: A'nın sahneleri (Boot...) önce gelir, yoksa Menu açılır.
+export const metaScenes = [Menu, LevelSelect, Result, Quests, Shop, Daily, Chest, Achievements, Settings, Toast];

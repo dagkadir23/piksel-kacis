@@ -1,13 +1,80 @@
-// Ajan B genişletecek; aşağıdaki imzalar sözleşmedir (docs/SOZLESME.md §4).
+// Sürümlü kayıt. Dışa aktarılan sözleşme imzaları: getSave, writeSave, getSkin, getSetting, isLevelUnlocked.
 import { SAVE_KEY } from '../config.js';
-const varsayilan = () => ({ coins: 0, gems: 0, levels: {}, skin: 'blue', settings: { sound: true, music: true, haptics: true } });
+import { ev } from './ortak.js';
+
+export const SAVE_VERSION = 2;
+
+const varsayilan = () => ({
+  v: SAVE_VERSION,
+  coins: 0, gems: 0, keys: 0,
+  levels: {},              // { [id]: { done, gems:[0,1,2], bestMs, bestCoins } }
+  skin: 'blue', skins: ['blue'], skinShards: {},
+  settings: { sound: true, music: true, haptics: true },
+  stats: {
+    coin: 0, gem: 0, kill: 0, jump: 0, shoot: 0, stomp: 0, button: 0, death: 0,
+    levelsDone: 0, firstClears: 0, noDamage: 0, chestsOpened: 0, spins: 0, questsDone: 0, dailyClaims: 0, coinsSpent: 0,
+  },
+  quests: { day: '', list: [], bonusClaimed: false, week: '', weekly: null },
+  daily: { streak: 0, lastClaim: '', lastSpin: '' },
+  chest: { progress: 0 },  // anahtar için tamamlanan bölüm sayacı
+  ach: {},                 // { [id]: { done, claimed } }
+});
+
+function birlestir(taban, kayit) {
+  if (Array.isArray(taban)) return Array.isArray(kayit) ? kayit : taban;
+  if (taban && typeof taban === 'object') {
+    const o = {};
+    const k = kayit && typeof kayit === 'object' ? kayit : {};
+    for (const key of Object.keys(taban)) o[key] = birlestir(taban[key], k[key]);
+    for (const key of Object.keys(k)) if (!(key in o)) o[key] = k[key];
+    return o;
+  }
+  return kayit === undefined || kayit === null || typeof kayit !== typeof taban ? taban : kayit;
+}
+
+// Eski sürümlerden göç.
+export function goc(ham) {
+  const s = ham && typeof ham === 'object' ? ham : {};
+  const ver = s.v || 1;
+  if (ver < 2) {
+    for (const id of Object.keys(s.levels || {})) {
+      const l = s.levels[id];
+      l.done = !!l.done;
+      l.gems = Array.isArray(l.gems) ? l.gems : [];
+      l.bestCoins = l.bestCoins || 0;
+    }
+    if (s.skin && !s.skins) s.skins = ['blue', s.skin];
+  }
+  const out = birlestir(varsayilan(), s);
+  out.v = SAVE_VERSION;
+  if (!out.skins.includes('blue')) out.skins.unshift('blue');
+  if (!out.skins.includes(out.skin)) out.skin = 'blue';
+  return out;
+}
+
 let cache = null;
 export function getSave() {
   if (cache) return cache;
-  try { cache = { ...varsayilan(), ...JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') }; } catch { cache = varsayilan(); }
+  try { cache = goc(JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch { cache = goc({}); }
   return cache;
 }
-export function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(getSave())); } catch {} }
+export function writeSave() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(getSave())); } catch {}
+  ev.emit('save', {});
+}
+export function resetSave() { cache = goc({}); writeSave(); return cache; }
+export function _onbellekSil() { cache = null; }
+
 export const getSkin = () => getSave().skin || 'blue';
 export const getSetting = (k) => getSave().settings?.[k] !== false;
 export const isLevelUnlocked = (id) => id === 1 || !!getSave().levels[id - 1]?.done;
+
+export function setSetting(k, v) { getSave().settings[k] = !!v; writeSave(); }
+export const levelKaydi = (id) => getSave().levels[id] || null;
+export function enYuksekAcik() { // oynanabilir en ileri bölüm no (1..)
+  const l = getSave().levels;
+  let m = 0;
+  for (const id of Object.keys(l)) if (l[id].done) m = Math.max(m, +id);
+  return m + 1;
+}
+export function enIleriBitirilen() { return enYuksekAcik() - 1; }
