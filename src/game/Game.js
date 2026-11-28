@@ -1,7 +1,7 @@
 // Oynanış sahnesi: seviyeyi kurar, fizik/nesne/düşman mantığını yürütür, Hud'u paralel açar.
 // Olaylar (bus): level:start, level:complete, level:fail, stat — docs/SOZLESME.md §3.
 import Phaser from 'phaser';
-import { TILE, PHYS } from '../config.js';
+import { TILE, PHYS, SADE } from '../config.js';
 import { bus } from '../bus.js';
 import { getSkin } from '../meta/save.js';
 import { devamSecenekleri } from '../meta/devam.js';
@@ -57,6 +57,9 @@ export class Game extends Phaser.Scene {
     let lv = getLevel(this.levelId);
     if (!lv) { this.levelId = levelIds()[0]; lv = getLevel(this.levelId); }
     this.level = lv;
+    // Sahne nesnesi yeniden kullanılır: önceki bölümden kalan (yok edilmiş) arka plan başvurusu applyZoom'da
+    // "null.setSize" hatası verip sahne açılışını yarıda bırakıyor ve oyun donuyordu.
+    this.bg = null; this.camT = null;
     resetCtl();
     this.finished = false; this.respawning = false;
     this.lives = 3; this.maxLives = 3;
@@ -1023,6 +1026,7 @@ export class Game extends Phaser.Scene {
     this.fark = 0; this.farkIlk = true;
   }
   hayaletGuncelle() {
+    if (SADE) return; // sade sürümde hayalet kaydı/yarışı yok
     const p = this.player;
     if (!this.respawning) {
       // Her ORNEK_MS'de bir örnek (= 2 fizik adımı): sayı timeMs'den türer, böylece başlık (n) ile süre tutarlı kalır
@@ -1066,7 +1070,7 @@ export class Game extends Phaser.Scene {
     this.finished = true;
     const payload = this.basePayload();
     // Hayalet: önce yerelde sakla (kişisel en iyiyse); sunucuya bölüm raporundan SONRA gider (sunucu.js kuyruğu)
-    try { hayaletBitir(this.levelId, payload.timeMs, this.kayit); } catch (e) { console.warn('hayalet kaydedilemedi', e); }
+    if (!SADE) try { hayaletBitir(this.levelId, payload.timeMs, this.kayit); } catch (e) { console.warn('hayalet kaydedilemedi', e); }
     if (this.rakip) { payload.yaris = { kimlik: this.rakip.kimlik, ad: this.rakip.ad, sureMs: this.rakip.sureMs, karakter: this.rakip.karakter } }
     bus.emit('level:complete', payload);
     sfx('win');

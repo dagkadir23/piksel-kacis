@@ -42,3 +42,8 @@ export const MAX_LEVEL = Number(import.meta.env?.VITE_MAX_LEVEL) || Infinity;
 
 // Oyun sürümü (package.json; vite.config.js define ile gömülür)
 export const SURUM = typeof __SURUM__ !== 'undefined' ? __SURUM__ : 'dev';
+
+// Sade sürüm (VITE_SADE=1): sunucusuz, reklamsız, gerçek parasız. Sunucu/reklam/satın alma kodu yerinde kalır, bayrakla kapanır.
+// "Hepsi açık" sürümü (VITE_HEPSI_ACIK=1) sade sürümün aynısıdır; ek olarak her şey açık ve bol altın/elmas gelir.
+export const HEPSI_ACIK = import.meta.env?.VITE_HEPSI_ACIK === '1';
+export const SADE = HEPSI_ACIK || import.meta.env?.VITE_SADE === '1';

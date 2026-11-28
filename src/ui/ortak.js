@@ -31,6 +31,9 @@ bolumSayisiKur(BOLUM_SAYISI);
 // Ekran boyutu değişirse sahne aynı verilerle yeniden kurulur.
 export function temel(s) {
   baslat();
+  // Phaser sahne nesnesini yeniden kullanır: önceki ziyaretten kalan "meşgul/gidiyor" bayrakları düğmeleri ölü bırakıyordu
+  // (ikinci bölüm sonunda "Sonraki Bölüm" hiçbir şey yapmıyor, oyun donmuş görünüyordu).
+  s._gidiyor = false; s.mesgul = false; s.mesgulRovans = false; s.rovansMesgul = false;
   fitUiCamera(s);
   const W = RES.w, key = RES.key;
   const f = () => { if (RES.key !== key && s.scene.isActive()) s.scene.restart(s.sys.settings.data); };
@@ -303,8 +306,15 @@ export function canliKarakter(s, id, x, y, olcek = 3) {
 export function sahneGit(s, anahtar, veri) {
   if (s._gidiyor) return;
   s._gidiyor = true;
-  if (gecisGerek()) { gecisGosterildi(); reklamGecis().then(() => s.scene.start(anahtar, veri)); }
-  else s.scene.start(anahtar, veri);
+  const git = () => { s.scene.stop('Katman'); if (s.scene.isActive() || s.sys.isPaused()) s.scene.start(anahtar, veri); else s._gidiyor = false; };
+  if (gecisGerek()) {
+    gecisGosterildi();
+    // Reklam katmanı hangi nedenle olursa olsun cevap vermezse oyun beklemesin: en çok 6 sn
+    let bitti = false;
+    const bir = () => { if (!bitti) { bitti = true; git(); } };
+    setTimeout(bir, 6000);
+    reklamGecis().then(bir, bir);
+  } else s.scene.start(anahtar, veri);
 }
 // Nadirlik etiketi: ad + renk
 export const NADIR_RENK = { sira: C.soft, nadir: C.blueD, efsane: C.goldD };

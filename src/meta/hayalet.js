@@ -85,8 +85,16 @@ export class FarkIzleyici {
 }
 
 // ---- yerel saklama (kendi hayaletlerin; çevrimdışı çalışır) ----
-function oku() { try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); return { k: j.k || {}, kuyruk: Array.isArray(j.kuyruk) ? j.kuyruk : [] }; } catch { return { k: {}, kuyruk: [] }; } }
+// Bellek önbelleği: depo yüzlerce KB olabilir; her çağrıda JSON.parse etmek (LevelSelect, kuyruk boşaltma, bölüm sonu) yavaş telefonda takılma yaratıyordu.
+let onbellek = null;
+function oku() {
+  if (onbellek) return onbellek;
+  try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); onbellek = { k: j.k || {}, kuyruk: Array.isArray(j.kuyruk) ? j.kuyruk : [] }; } catch { onbellek = { k: {}, kuyruk: [] }; }
+  return onbellek;
+}
+export const _hayaletOnbellekSil = () => { onbellek = null; };
 function yaz(d) {
+  onbellek = d;
   for (let i = 0; i < 6; i++) {
     try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch {
       const ids = Object.keys(d.k).sort((a, b) => d.k[a].ts - d.k[b].ts);

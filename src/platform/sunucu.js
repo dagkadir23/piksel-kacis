@@ -2,13 +2,19 @@
 // her çağrı güvenli hata verir, bölüm raporları çevrimdışı kuyruğa alınıp sonra gönderilir, sıralama önbellekten gösterilir.
 // Genişletilebilir: yeni uçlar için `api()` kullan (arkadaş, hayalet — docs/ARKADAS-HAYALET.md).
 import { getSave, writeSave } from '../meta/save.js';
+import { SADE } from '../config.js';
 import { adDogrula, rastgeleAd } from '../meta/profil.js';
 import { getSkin } from '../meta/save.js';
 import { sunucuKuyrugu, yerelHayalet, kuyrukCikar, coz } from '../meta/hayalet.js';
 
 const TABAN = (import.meta.env?.VITE_API_URL || 'https://piksel.ziatstudio.com/api').replace(/\/+$/, '');
-const ZAMAN_ASIMI = 8000;
-const aktif = () => typeof window !== 'undefined' && typeof fetch === 'function'; // Node testlerinde ağ yok
+const ZAMAN_ASIMI = 4000; // sunucu yok / DNS yok → en fazla 4 sn asılır, sahne geçişleri hiçbir zaman bunu beklemez
+// Sade sürümde (VITE_SADE=1) API istemcisi tamamen kapalıdır: fetch hiç çağrılmaz.
+const aktif = () => !SADE && typeof window !== 'undefined' && typeof fetch === 'function'; // Node testlerinde de ağ yok
+// Geri çekilme: ağ/zaman hatasından sonra bir süre istek atılmaz (2 sn → 4 → ... en çok 5 dk); bu sürede çağrılar anında 'ag' hatası verir, okumalar önbellekten gelir.
+let ardisikHata = 0, yasakBitis = 0;
+const geriCekil = () => { ardisikHata = Math.min(ardisikHata + 1, 8); yasakBitis = Date.now() + Math.min(300000, 2000 * 2 ** (ardisikHata - 1)); };
+const duzeldi = () => { ardisikHata = 0; yasakBitis = 0; };
 
 const HATA_METNI = {
   'ad-gecersiz': 'Bu ad geçerli değil. 3-16 karakter; harf, rakam veya _ kullan.',
@@ -45,7 +51,7 @@ export function cihazId() {
 
 // Düşük seviye istek. Çözülür: gövde (JSON). Reddedilir: Error(kod, durum).
 export async function api(yol, { metod = 'GET', govde, auth = true } = {}) {
-  if (!aktif()) throw hata('ag');
+  if (!aktif() || Date.now() < yasakBitis) throw hata('ag');
   const ctl = new AbortController();
   const z = setTimeout(() => ctl.abort(), ZAMAN_ASIMI);
   const basliklar = { Accept: 'application/json' };
@@ -55,10 +61,11 @@ export async function api(yol, { metod = 'GET', govde, auth = true } = {}) {
   let r;
   try {
     r = await fetch(TABAN + yol, { method: metod, headers: basliklar, body: govde !== undefined ? JSON.stringify(govde) : undefined, signal: ctl.signal });
-  } catch (e) { throw hata(e?.name === 'AbortError' ? 'zaman' : 'ag'); }
-  finally { clearTimeout(z); }
+  } catch (e) { clearTimeout(z); geriCekil(); throw hata(e?.name === 'AbortError' ? 'zaman' : 'ag'); }
   let j = null;
   try { j = await r.json(); } catch { /* gövde yok/bozuk */ }
+  finally { clearTimeout(z); } // zaman aşımı gövde okumayı da kapsar
+  duzeldi();
   if (!r.ok) throw hata(j?.hata || (r.status === 401 ? 'yetkisiz' : r.status === 429 ? 'cok-istek' : 'bilinmiyor'), r.status);
   return j ?? {};
 }

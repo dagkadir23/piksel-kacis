@@ -31,4 +31,5 @@ const yeniden = () => {
 };
 window.addEventListener('resize', yeniden);
 window.addEventListener('orientationchange', yeniden);
-if (import.meta.env.DEV) { window.__game = game; window.__RES = RES; }
+// Yalnızca geliştirmede ya da test derlemesinde (VITE_TEST_HOOK=1); üretimde kapalı
+if (import.meta.env.DEV || import.meta.env.VITE_TEST_HOOK === "1") { window.__game = game; window.__RES = RES; }
