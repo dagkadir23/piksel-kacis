@@ -73,9 +73,21 @@ for (let i = 0; i < TUR; i++) {
   const lt = await sayfa.evaluate(() => Math.max(0, ...window.__lt));
   const o = await olc();
   sonuc.push({ tur: i + 1, bolum: lv, ms: dt, enUzunGorev: Math.round(lt), ...o });
+  console.log('tur', i + 1, 'bolum', lv, dt + ' ms', 'uzun görev', Math.round(lt), 'dinleyici', o.dinleyici, 'doku', o.doku, 'ls', o.ls, o.aktif);
   // menüye dön
   await sayfa.evaluate(() => { const g = window.__game; g.scene.stop('Hud'); g.scene.stop('Game'); g.scene.stop('Katman'); g.scene.stop('Result'); g.scene.start('Menu'); });
   await bekle(() => window.__game.scene.isActive('Menu')).catch(() => { donma++; hatalar.push(`tur ${i + 1} menüye dönülemedi`); });
+}
+if (mod === 'sade') { // sade sürümde sunucu/reklam/para düğmeleri görünmemeli
+  const yasak = ['Profil', 'Sıralama', 'Arkadaşlar', 'Paketler', 'Ücretsiz', 'Reklam', 'reklam', 'Satın alımları', 'Rövanş'];
+  const bulunan = [];
+  for (const [sahne, veri] of [['Menu'], ['Shop'], ['Daily', { sekme: 'cark' }], ['Settings'], ['LevelSelect'], ['Chest']]) {
+    await sayfa.evaluate(([a, v]) => { const g = window.__game; g.scene.stop('Menu'); g.scene.start(a, v); }, [sahne, veri]);
+    await sayfa.waitForTimeout(1500);
+    const metin = await sayfa.evaluate((a) => { const o = []; const gez = (l) => { for (const x of l) { if (x.text !== undefined) o.push(String(x.text)); if (x.list) gez(x.list); } }; gez(window.__game.scene.getScene(a).children.list); return o.join('|'); }, sahne);
+    for (const y of yasak) if (metin.includes(y)) bulunan.push(`${sahne}: "${y}"`);
+  }
+  console.log('Gizli olması gereken ama görünen:', bulunan.length ? bulunan.join('; ') : 'yok');
 }
 console.log('tur bolum ms enUzunGorev dinleyici nesne scaleResize gameEv doku lsByte heapMB aktif');
 for (const r of sonuc) console.log(r.tur, r.bolum, r.ms, r.enUzunGorev, r.dinleyici, r.nesne, r.scaleResize, r.gameEvents, r.doku, r.ls, (r.heap / 1048576).toFixed(1), r.aktif);

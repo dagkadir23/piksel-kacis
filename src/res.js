@@ -11,6 +11,7 @@ export const RES = {
   w: 480, h: VIEW_H,   // mantıksal UI alanı
   devW: 480, devH: VIEW_H, // tuval (cihaz pikseli)
   uiZoom: 1, gameZoom: 1,
+  k: 1,    // cihaz pikseli / CSS pikseli (tuvalin CSS boyutu = devW / k)
   key: '',
 };
 
@@ -19,13 +20,14 @@ export function resHesapla() {
   const cw = Math.max(1, window.innerWidth), ch = Math.max(1, window.innerHeight);
   const dpr = window.devicePixelRatio || 1;
   const k = Math.max(0.5, Math.min(dpr, MAX_DEV_H / ch));
-  const devW = Math.max(1, Math.round(cw * k)), devH = Math.max(1, Math.round(ch * k));
+  // floor: tuval hiçbir zaman ekrandan büyük olmaz; tarayıcı/WebView ek (bulanık) yeniden ölçekleme yapmaz
+  const devW = Math.max(1, Math.floor(cw * k + 1e-6)), devH = Math.max(1, Math.floor(ch * k + 1e-6));
   const w = Math.round(Math.min(640, Math.max(480, VIEW_H * (cw / ch))));
   const uiZoom = Math.min(devH / VIEW_H, devW / w);
   const gameZoom = Math.max(1, Math.round(devH / (OYUN_SATIR * TILE)));
   const key = `${devW}x${devH}:${w}`;
   if (key === RES.key) return false;
-  Object.assign(RES, { w, devW, devH, uiZoom, gameZoom, key });
+  Object.assign(RES, { w, devW, devH, uiZoom, gameZoom, k, key });
   return true;
 }
 resHesapla();

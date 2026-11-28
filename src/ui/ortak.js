@@ -291,6 +291,7 @@ export function canliKarakter(s, id, x, y, olcek = 3) {
   const k = 'player-' + id;
   if (!o.setFrame || !s.textures.exists(k) || s.textures.get(k).frameTotal < 6) return o;
   o.setFrame(3);
+  if (!s._canliSifir) { s._canliSifir = true; s.events.once('shutdown', () => { s._canli = []; s._canliT = null; s._canliSifir = false; }); } // sahne yeniden açılınca eski zamanlayıcı kalmasın
   (s._canli ||= []).push(o);
   if (!s._canliT) {
     s._canliT = s.time.addEvent({ delay: 220, loop: true, callback: () => {

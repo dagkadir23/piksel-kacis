@@ -15,19 +15,31 @@ const game = new Phaser.Game({
   roundPixels: true,
   width: RES.devW,
   height: RES.devH,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  // NONE: tuvalin CSS boyutunu kendimiz tam cihaz pikseli katına ayarlıyoruz (cssBoyut); FIT kesirli ölçek uygulayıp piksel sanatını bulandırıyordu
+  scale: { mode: Phaser.Scale.NONE },
   input: { activePointers: 4 },
   physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
   scene: [...gameScenes, ...metaScenes],
 });
 
+// Tuval iç boyutu (cihaz pikseli) = CSS boyutu × k: 1 tuval pikseli tam 1 ekran pikseli, ek ölçekleme yok. Ortalanır (piksele hizalı).
+function cssBoyut() {
+  const c = game.canvas; if (!c) return;
+  const cw = window.innerWidth, ch = window.innerHeight, k = RES.k || 1;
+  const w = RES.devW / k, h = RES.devH / k;
+  c.style.position = 'absolute'; c.style.margin = '0';
+  c.style.width = `${w}px`; c.style.height = `${h}px`;
+  c.style.left = `${Math.round(((cw - w) / 2) * k) / k}px`; c.style.top = `${Math.round(((ch - h) / 2) * k) / k}px`;
+}
+game.scale.on('resize', cssBoyut);
+cssBoyut();
 katmanKur(game); // kabuk yokken sahte reklam/satın alma arayüzü
 
 // Döndürme/yeniden boyutlandırma: RES değiştiyse tuvali güncelle; sahneler 'resize' olayında kendini kurar.
 let bekle = 0;
 const yeniden = () => {
   clearTimeout(bekle);
-  bekle = setTimeout(() => { if (resHesapla()) game.scale.setGameSize(RES.devW, RES.devH); }, 80);
+  bekle = setTimeout(() => { if (resHesapla()) game.scale.setGameSize(RES.devW, RES.devH); cssBoyut(); }, 250); // Android sistem çubukları art arda resize üretir; sahne yeniden kurulumları tek seferde olsun
 };
 window.addEventListener('resize', yeniden);
 window.addEventListener('orientationchange', yeniden);
