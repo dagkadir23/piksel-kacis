@@ -2,7 +2,7 @@
 
 (Klasör/depo adı `piksel-kacis` kalır; paket kimlikleri `com.ziat.pikselkacis[.expo]`.)
 
-Zıpzıp Macera — yatay mobil 2D platform oyunu, v1.0.0 (Phaser 3 + Vite; Capacitor 6 ve Expo kabukları). Görseller: Kenney Pixel Line Platformer (CC0).
+Zıpzıp Macera — yatay mobil 2D platform oyunu, v1.0.1 (Phaser 3 + Vite; Capacitor 6 ve Expo kabukları). Görseller: Kenney Pixel Line Platformer (CC0).
 
 - `npm run dev` — tarayıcıda çalıştır
 - `npm run levels:check` — seviyelerin geçilebilirliğini doğrula

@@ -1,5 +1,5 @@
 // Sürümlü kayıt. Dışa aktarılan sözleşme imzaları: getSave, writeSave, getSkin, getSetting, isLevelUnlocked.
-import { SAVE_KEY } from '../config.js';
+import { SAVE_KEY, HEPSI_ACIK } from '../config.js';
 import { ev, gunAnahtari } from './ortak.js';
 
 export const SAVE_VERSION = 3;
@@ -59,22 +59,33 @@ export function goc(ham) {
   return out;
 }
 
+// "Hepsi açık" sürümü (VITE_HEPSI_ACIK=1): her açılışta tüm karakterler açık, bol altın/elmas/anahtar garanti edilir.
+const TUM_SKINLER = ['blue', 'green', 'red', 'yellow', 'tilki', 'kedi', 'kurbaga', 'purple', 'robot', 'ninja', 'astronot', 'ejderha', 'sovalye'];
+const BOL = 999999;
+export function hepsiAcikUygula(s) {
+  if (!HEPSI_ACIK) return s;
+  for (const k of TUM_SKINLER) if (!s.skins.includes(k)) s.skins.push(k);
+  s.coins = Math.max(s.coins, BOL); s.gems = Math.max(s.gems, BOL); s.keys = Math.max(s.keys, 99);
+  s.reklam.odullu = 0;
+  return s;
+}
 let cache = null;
 export function getSave() {
   if (cache) return cache;
   try { cache = goc(JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch { cache = goc({}); }
+  hepsiAcikUygula(cache);
   return cache;
 }
 export function writeSave() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(getSave())); } catch {}
   ev.emit('save', {});
 }
-export function resetSave() { cache = goc({}); writeSave(); return cache; }
+export function resetSave() { cache = hepsiAcikUygula(goc({})); writeSave(); return cache; }
 export function _onbellekSil() { cache = null; }
 
 export const getSkin = () => getSave().skin || 'blue';
 export const getSetting = (k) => getSave().settings?.[k] !== false;
-export const isLevelUnlocked = (id) => id === 1 || !!getSave().levels[id - 1]?.done;
+export const isLevelUnlocked = (id) => id === 1 || HEPSI_ACIK || !!getSave().levels[id - 1]?.done;
 
 export function setSetting(k, v) { getSave().settings[k] = !!v; writeSave(); }
 export const levelKaydi = (id) => getSave().levels[id] || null;

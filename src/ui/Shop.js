@@ -9,9 +9,10 @@ import { hak, odulluIste, OZEL_LIMIT, GUNLUK_LIMIT, ELMAS_ODUL, reklamsizMi } fr
 import { ekle } from '../meta/ekonomi.js';
 import { carkEkHakVer } from '../meta/gunluk.js';
 import { urunler, magazaVar } from '../platform/yerel.js';
+import { SADE } from '../config.js';
 
 let fiyatlar = null; // { sku: '₺29,99' } — köprüden bir kez alınır
-const SEKMELER = [['karakter', 'Karakterler'], ['paket', 'Paketler'], ['ucretsiz', 'Ücretsiz']];
+const SEKMELER = SADE ? [['karakter', 'Karakterler']] : [['karakter', 'Karakterler'], ['paket', 'Paketler'], ['ucretsiz', 'Ücretsiz']]; // sade sürümde gerçek para / reklam sekmeleri yok
 const para = (f) => (f.coins ? { ik: 'icon-coin', n: f.coins, tur: 'coins' } : { ik: 'icon-gem', n: f.gems, tur: 'gems' });
 
 export class Shop extends Phaser.Scene {
@@ -24,11 +25,11 @@ export class Shop extends Phaser.Scene {
     baslik(this, W, 'Mağaza', { anahtar: true });
     // sekmeler (kaydırılan içeriğin üstünde kalsın)
     engel(this, 0, 34, W, 30, 15);
-    this.sekmeD = SEKMELER.map(([k, ad], i) => dugme(this, W / 2 + (i - 1) * 154, 50, 148, 24, ad, () => this.git(k), { size: 12 }).setDepth(16));
+    this.sekmeD = SEKMELER.map(([k, ad], i) => dugme(this, W / 2 + (i - (SEKMELER.length - 1) / 2) * 154, 50, 148, 24, ad, () => this.git(k), { size: 12 }).setDepth(16));
     this.alan = kaydir(this, 0, 66, W, H - 66);
     this.kutu = this.alan.c;
     this.git(this.sekme);
-    if (!fiyatlar) urunler(SKULAR).then((l) => { fiyatlar = {}; for (const u of l) fiyatlar[u.sku] = u.fiyat; if (this.scene.isActive() && this.sekme === 'paket') this.git('paket', true); }).catch(() => { fiyatlar = {}; });
+    if (!SADE && !fiyatlar) urunler(SKULAR).then((l) => { fiyatlar = {}; for (const u of l) fiyatlar[u.sku] = u.fiyat; if (this.scene.isActive() && this.sekme === 'paket') this.git('paket', true); }).catch(() => { fiyatlar = {}; });
   }
   git(k, koru) {
     this.sekme = k;

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { C, H, temel, yazi, panel, dugme, baslik, ikon, kaydir, engel, sure, BOLUM_SAYISI, bolumVar } from './ortak.js';
+import { SADE } from '../config.js';
 import { getSave, isLevelUnlocked, enYuksekAcik } from '../meta/save.js';
 import { surukleme } from '../res.js';
 import { yerelHayalet } from '../meta/hayalet.js';
@@ -87,6 +88,7 @@ export class LevelSelect extends Phaser.Scene {
   }
   // Hayalet yarışı seçeneği olabilecek bölümde (kendi rekor hayaleti ya da arkadaşlar) seçim penceresi, yoksa doğrudan oyun
   baslat(id) {
+    if (SADE) { this.scene.start('Game', { levelId: id }); return; }
     const ark = getSave().sunucu.arkadas?.arkadaslar?.length > 0;
     if (yerelHayalet(id) || (ark && getSave().profil.token)) this.scene.launch('Yaris', { levelId: id });
     else this.scene.start('Game', { levelId: id });

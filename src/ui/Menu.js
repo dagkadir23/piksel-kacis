@@ -5,6 +5,7 @@ import { alinabilir } from '../meta/gorevler.js';
 import { takvimDurum, carkHazir } from '../meta/gunluk.js';
 import { alinabilirSayisi } from '../meta/basarim.js';
 import { baslangicPenceresiGerek } from '../meta/satin.js';
+import { SADE } from '../config.js';
 import { magazaVar } from '../platform/yerel.js';
 import { gunAnahtari, dunAnahtari } from '../meta/ortak.js';
 import { arkadasOzet, bekleyenleriGonder, olaylariGordu } from '../platform/sunucu.js';
@@ -21,7 +22,7 @@ export class Menu extends Phaser.Scene {
     if (!this.scene.isActive('Toast')) this.scene.launch('Toast');
     this.sahne(W);
     this.arayuz(W);
-    this.arkadasBildirim(W);
+    if (!SADE) this.arkadasBildirim(W);
     if (magazaVar() && getSave().stats.levelsDone >= 1 && baslangicPenceresiGerek(gunAnahtari(), dunAnahtari())) this.time.delayedCall(600, () => this.scene.launch('Teklif'));
   }
 
@@ -148,6 +149,7 @@ export class Menu extends Phaser.Scene {
       ['Sıralama', 'icon-board', 'Leaderboard', null],
       ['Arkadaşlar', 'icon-user', 'Arkadaslar', () => !!this.ozet && (this.ozet.gelen > 0 || !!this.ozet.olay)],
     ];
+    if (SADE) liste.splice(7, 3); // Profil, Sıralama, Arkadaşlar (sunucu gerektirir)
     this.dugmeler = [];
     liste.forEach(([ad, ik, sahne, nk, veri], i) => {
       const cx = pad + bw / 2 + (i % 5) * (bw + gap), cy = 152 + Math.floor(i / 5) * 40;

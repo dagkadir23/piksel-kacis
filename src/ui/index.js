@@ -19,9 +19,13 @@ import { ArkadasEkle } from './ArkadasEkle.js';
 import { Yaris } from './Yaris.js';
 import '../meta/satin.js'; // bekleyen satın alma dinleyicisi
 import { baslat } from '../meta/index.js';
+import { SADE } from '../config.js';
 
 baslat(); // bus dinleyicilerini en başta kur (oyun doğrudan başlasa da görevler/ödüller işlensin)
 
 // Menu ilk sırada: A'nın sahneleri (Boot...) önce gelir, yoksa Menu açılır.
-export const metaScenes = [Menu, LevelSelect, Result, Quests, Shop, Daily, Chest, Achievements, Settings, Toast, Katman, Devam, AdPenceresi, Profile, Leaderboard, Teklif, Arkadaslar, ArkadasEkle, Yaris];
+const TUM = [Menu, LevelSelect, Result, Quests, Shop, Daily, Chest, Achievements, Settings, Toast, Katman, Devam, AdPenceresi, Profile, Leaderboard, Teklif, Arkadaslar, ArkadasEkle, Yaris];
+// Sade sürümde sunucu/reklam/gerçek para sahneleri hiç kaydedilmez
+const SUNUCULU = new Set([Katman, AdPenceresi, Profile, Leaderboard, Teklif, Arkadaslar, ArkadasEkle, Yaris]);
+export const metaScenes = SADE ? TUM.filter((s) => !SUNUCULU.has(s)) : TUM;
 export { katmanKur };

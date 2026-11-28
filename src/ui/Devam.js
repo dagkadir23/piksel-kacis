@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { C, H, temel, yazi, panel, dugme, ikon, notr, sayi } from './ortak.js';
 import { getSave } from '../meta/save.js';
-import { odulluIste } from '../meta/reklam.js';
+import { odulluIste, REKLAM_VAR } from '../meta/reklam.js';
 import { devamFiyat, DEVAM_SURE, elmasYeter, elmasOde } from '../meta/devam.js';
 import { toast } from '../meta/ortak.js';
 
@@ -48,11 +48,14 @@ export class Devam extends Phaser.Scene {
     this.sayac = pikselSayi(this, W / 2, py + 76, C.red);
     this.sayac.setText(this.kalan);
     const by = py + 118;
-    const r = dugme(this, W / 2 - 76, by, 138, 36, 'Reklam izle', () => this.reklamIzle(), { icon: 'icon-gift', iconSize: 18, size: 13 });
-    if (!d.reklam) r.setEnabled(false);
-    dugme(this, W / 2 + 76, by, 138, 36, `${this.fiyat} elmas`, () => this.elmasIle(), { icon: 'icon-gem', iconSize: 18, size: 13, fill: C.blue, edge: C.blueD, text: C.white });
-    yazi(this, W / 2 - 76, by + 28, d.reklam ? 'Bu denemede 1 kez' : 'Hakkın doldu', 12, C.soft);
-    yazi(this, W / 2 + 76, by + 28, `Elmasın: ${sayi(getSave().gems)}`, 12, C.soft);
+    if (REKLAM_VAR) {
+      const r = dugme(this, W / 2 - 76, by, 138, 36, 'Reklam izle', () => this.reklamIzle(), { icon: 'icon-gift', iconSize: 18, size: 13 });
+      if (!d.reklam) r.setEnabled(false);
+      yazi(this, W / 2 - 76, by + 28, d.reklam ? 'Bu denemede 1 kez' : 'Hakkın doldu', 12, C.soft);
+    }
+    const ex = REKLAM_VAR ? W / 2 + 76 : W / 2; // reklamsız sürümde yalnızca elmasla devam
+    dugme(this, ex, by, 138, 36, `${this.fiyat} elmas`, () => this.elmasIle(), { icon: 'icon-gem', iconSize: 18, size: 13, fill: C.blue, edge: C.blueD, text: C.white });
+    yazi(this, ex, by + 28, `Elmasın: ${sayi(getSave().gems)}`, 12, C.soft);
     dugme(this, W / 2, py + ph + 16 > H - 14 ? py + ph - 14 : py + ph + 16, 110, 24, 'Vazgeç', () => this.sonuc('vazgec'), { ...notr, size: 12 });
     this.time.addEvent({ delay: 1000, loop: true, callback: () => {
       if (this.mesgul || this.bitti) return;

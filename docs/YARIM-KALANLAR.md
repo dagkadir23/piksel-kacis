@@ -21,6 +21,7 @@ Durum: ✅ bitti · 🔄 ajanda · ⏳ sırada · ⛔ yapılmayacak
 | 15 | GitHub'a push | ✅ | ana oturum, her ajan raporundan sonra |
 | 17 | Oyunun adı **Zıpzıp Macera** olacak, son hali **v1.0.0** | ✅ | en sonda: uygulama adı (Capacitor+Expo), menü/açılış başlığı, index.html title, README, APK adları `ZipzipMacera-v1.0.0*.apk`, versionCode/versionName. Paket kimlikleri (com.ziat.pikselkacis[.expo]) ve kayıt anahtarı DEĞİŞMEZ (eski kayıtlar ve kurulu demo bozulmasın). Klasör/repo adı aynı kalır. |
 | 18 | v1.0.0'ı yayınla | ✅ | GitHub (özel depo) sürümü `v1.0.0` + APK'lar ekli. Play Store hesabı yok → mağazaya yükleme sonra. |
+| 19 | Telefonda donma (menü ve bölüm geçişi) | ✅ | Kök neden sunucu değildi: (1) `Game.create` önceki bölümden kalan yok edilmiş arka planı kullanıp `null.setSize` hatasıyla sahne açılışını yarıda bırakıyordu (2. bölüm girişinde donma); (2) `Result._gidiyor` bayrağı sahne yeniden kullanılınca true kalıyor, 2. bölüm sonunda "Sonraki Bölüm" ölü kalıyordu (`temel()` artık sıfırlıyor); (3) geçiş reklamı cevabı gelmezse 6 sn sonra devam; (4) hayalet deposu her çağrıda JSON.parse ediliyordu → bellek önbelleği; (5) API: 4 sn zaman aşımı + geri çekilme, sade sürümde istemci tamamen kapalı. Ölçüm için `npm run donma` (scripts/donma-testi.mjs). Sade sürüm (VITE_SADE=1) ve hepsi açık (VITE_HEPSI_ACIK=1) eklendi; v1.0.1. Cihazda doğrulama bekliyor. |
 | 16 | Bilgisayarı kapat | ✅ | en son, her şey push edildikten sonra |
 
 ## Sonraya kalanlar (kullanıcı onayı gerekir)

@@ -2,6 +2,9 @@
 import { getSave, writeSave, enIleriBitirilen } from './save.js';
 import { gunAnahtari, toast } from './ortak.js';
 import { reklamOdullu, hataMetni } from '../platform/yerel.js';
+import { SADE } from '../config.js';
+// Sade sürümde reklam yoktur: tüm reklam düğmeleri gizlenir (hak() hep 0), geçiş reklamı çıkmaz.
+export const REKLAM_VAR = !SADE;
 
 export const GUNLUK_LIMIT = 12;                     // günde toplam ödüllü reklam
 export const OZEL_LIMIT = { elmas: 3, cark: 1, anahtar: 2 }; // tür bazlı günlük sınır (diğerleri yalnızca genel sınıra tabi)
@@ -16,6 +19,7 @@ const bugun = () => {
 export const reklamsizMi = () => getSave().satin.kalici.includes('reklamsiz');
 // Bu türden bugün kaç ödüllü teklif daha sunulabilir
 export function hak(tur) {
+  if (SADE) return 0;
   const r = bugun();
   const genel = GUNLUK_LIMIT - r.odullu;
   const ozel = OZEL_LIMIT[tur] === undefined ? genel : OZEL_LIMIT[tur] - r[tur];
@@ -30,6 +34,7 @@ export function hakKullan(tur) {
 // Ödüllü teklif: reklamsız sahibi reklam izlemeden hakkını kullanıp true alır; diğerleri reklamı izler.
 // Çözülür: true (ödül verilebilir) | false (iptal/hata; kullanıcıya toast gösterilmiş olur).
 export async function odulluIste(tur) {
+  if (SADE) return false;
   if (hak(tur) <= 0) { toast('Bugünlük ödüllü reklam hakkın doldu. Yarın tekrar gel!', 'icon-gift'); return false; }
   if (reklamsizMi()) { hakKullan(tur); return true; }
   try {
@@ -50,6 +55,7 @@ export function gecisSay(yuk) {
   writeSave();
 }
 export function gecisGerek(simdiMs = Date.now()) {
+  if (SADE) return false;
   if (reklamsizMi()) return false;
   if (enIleriBitirilen() < GECIS.baslangicBolum) return false;
   const r = getSave().reklam;

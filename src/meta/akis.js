@@ -4,6 +4,7 @@ import { bolumBitti } from './ekonomi.js';
 import { gorevStat, gorevBolum, ilerlemeSifirla } from './gorevler.js';
 import { kontrol } from './basarim.js';
 import { bolumRapor } from '../platform/sunucu.js';
+import { SADE } from '../config.js';
 
 const SAYAC = { coin: 'coin', gem: 'gem', kill: 'kill', jump: 'jump', shoot: 'shoot', stomp: 'stomp', button: 'button', death: 'death' };
 export function onStat(s) {
@@ -20,7 +21,7 @@ const raporlar = new WeakMap();
 export const raporSonucu = (p) => raporlar.get(p) || null;
 export function onComplete(p) {
   const ozet = bolumBitti(p);
-  if (!raporlar.has(p)) raporlar.set(p, bolumRapor(p.levelId, ozet.gemsToplam, p.timeMs || 0).catch(() => null));
+  if (!SADE && !raporlar.has(p)) raporlar.set(p, bolumRapor(p.levelId, ozet.gemsToplam, p.timeMs || 0).catch(() => null));
   gorevBolum(p);
   kontrol();
   writeSave();

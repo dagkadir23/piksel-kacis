@@ -15,6 +15,7 @@ const HATA_METNI = {
 export const hataMetni = (kod) => HATA_METNI[kod] || HATA_METNI.bilinmiyor;
 // Tiny5 yazı tipinde ₺ simgesi yok: "₺29,99" → "29,99 TL"
 export const fiyatGoster = (f) => (typeof f === 'string' && f.includes('₺') ? `${f.replace('₺', '').trim()} TL` : f);
+import { SADE } from '../config.js';
 const hata = (kod) => { const e = new Error(kod); e.kod = kod; return e; };
 
 export const kabukVar = () => typeof window !== 'undefined' && !!window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function';
@@ -53,7 +54,7 @@ function iste(msg, ms) {
 // ---- sahte mağaza kapısı ----
 const SAHTE_MAGAZA = (() => { try { const e = import.meta.env; return !!(e && (e.DEV || e.VITE_SAHTE_MAGAZA === '1')); } catch { return false; } })();
 // Mağaza kullanılabilir mi? Gerçek (Expo kabuğu) ya da yalnızca geliştirmede sahte.
-export const magazaVar = () => kabukVar() || SAHTE_MAGAZA;
+export const magazaVar = () => !SADE && (kabukVar() || SAHTE_MAGAZA);
 
 // ---- sahte mod ----
 let sahteSurucu = null; // (istek) => Promise<any>; ui/Katman.js bağlar

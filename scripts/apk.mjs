@@ -9,13 +9,24 @@ if (!existsSync('android/local.properties')) writeFileSync('android/local.proper
 env.PATH = `${env.JAVA_HOME}/bin;${env.PATH}`;
 const calistir = (c, cwd = '.') => execSync(c, { stdio: 'inherit', cwd, env });
 
+// Bayraklar: --demo (ilk 5 bölüm), --sade (sunucusuz, reklamsız, gerçek parasız; VITE_SADE=1),
+// --acik (sade + hepsi açık; VITE_HEPSI_ACIK=1; ayrı paket kimliği .acik ve ad "Zıpzıp Açık" → normal sürümün yanına kurulur)
 const demo = process.argv.includes('--demo');
-calistir(demo ? 'npx vite build --mode demo' : 'npx vite build');
-calistir('npx cap sync android');
-calistir(`"${resolve("android", "gradlew.bat")}" assembleDebug`, "android");
+const acik = process.argv.includes('--acik');
+const sade = acik || process.argv.includes('--sade');
+if (sade) env.VITE_SADE = '1';
+if (acik) env.VITE_HEPSI_ACIK = '1';
+const stringsYol = join('android', 'app', 'src', 'main', 'res', 'values', 'strings.xml');
+const stringsEski = readFileSync(stringsYol, 'utf8');
+try {
+  if (acik) writeFileSync(stringsYol, stringsEski.replace(/<string name="app_name">[^<]*<\/string>/, '<string name="app_name">Zıpzıp Açık</string>').replace(/<string name="title_activity_main">[^<]*<\/string>/, '<string name="title_activity_main">Zıpzıp Açık</string>'));
+  calistir(demo ? 'npx vite build --mode demo' : 'npx vite build');
+  calistir('npx cap sync android');
+  calistir(`"${resolve("android", "gradlew.bat")}" assembleDebug${acik ? ' -PhepsiAcik=1' : ''}`, "android");
+} finally { writeFileSync(stringsYol, stringsEski); } // geçici ad değişikliği geri alınır
 const kaynak = join('android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 if (!existsSync(kaynak)) throw new Error('APK bulunamadı: ' + kaynak);
 mkdirSync('apk', { recursive: true });
-const hedef = join('apk', `ZipzipMacera-${demo ? 'demo-' : ''}v${surum}.apk`);
+const hedef = join('apk', acik ? `ZipzipMacera-v${surum}-hepsi-acik.apk` : `ZipzipMacera-${demo ? 'demo-' : ''}${sade ? '' : 'sunuculu-'}v${surum}.apk`);
 copyFileSync(kaynak, hedef);
 console.log(`APK hazır: ${hedef} (${(statSync(hedef).size / 1048576).toFixed(1)} MB)`);

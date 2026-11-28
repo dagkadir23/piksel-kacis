@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { C, H, temel, yazi, panel, dugme, baslik, ikon, odulSatir, ucus, zipla, pop, saatMetni, notr } from './ortak.js';
 import { TAKVIM, takvimDurum, takvimAl, CARK, carkHazir, carkCevir, carkEkHakVer } from '../meta/gunluk.js';
-import { odulluIste, hak } from '../meta/reklam.js';
+import { odulluIste, hak, REKLAM_VAR } from '../meta/reklam.js';
 import { odulMetni } from '../meta/ekonomi.js';
 import { geceyarisinaKalanMs } from '../meta/ortak.js';
 
@@ -125,7 +125,7 @@ export class Daily extends Phaser.Scene {
     }, { size: 16 });
     b.setEnabled(hazir);
     c.add(b);
-    if (!hazir) {
+    if (!hazir && REKLAM_VAR) {
       const ek = dugme(this, mx, 218, Math.min(190, lw), 28, 'Reklamla 1 çevirme', async () => {
         if (this.mesgul) return; this.mesgul = true;
         if (await odulluIste('cark')) { carkEkHakVer(); this.mesgul = false; if (this.scene.isActive()) this.git('cark'); } else this.mesgul = false;

@@ -1,5 +1,6 @@
 // Takma ad kuralları (docs/YEREL-KOPRU.md §2) ve profil istatistikleri. Phaser'sız.
 import { getSave, writeSave } from './save.js';
+import { SADE } from '../config.js';
 
 export function adDogrula(ham) {
   const ad = String(ham ?? '').trim();
@@ -13,7 +14,7 @@ export const adAl = () => getSave().profil.ad || '';
 export function adKoy(ad, soruldu = true) { const p = getSave().profil; p.ad = ad; if (soruldu) p.adSoruldu = true; writeSave(); }
 
 // İlk açılışta değil, 2. bölüm bitişinde (daha az engelleyici) sorulur; bir kez.
-export const adSorulmali = () => { const s = getSave(); return !s.profil.adSoruldu && s.stats.levelsDone >= 2; };
+export const adSorulmali = () => { if (SADE) return false; const s = getSave(); return !s.profil.adSoruldu && s.stats.levelsDone >= 2; };
 
 export function toplamYildiz() {
   let n = 0;
